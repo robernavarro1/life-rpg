@@ -1,3 +1,4 @@
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis:none;font-kerning:normal}
 /* Sistema de diseño Life RPG — tokens generados desde lib/design.js (mantener sincronizados) */
 :root{color-scheme:light dark;--bg:light-dark(#F6F4F0,#141518);--panel:light-dark(#FFFFFF,#1E2024);--panel2:light-dark(#EEEBE5,#272A2F);--line:light-dark(#DEDAD3,#34373D);--ink:light-dark(#1C1D21,#EEECE8);--mute:light-dark(#5E5F66,#A9A9AE);--acc:light-dark(#2E5E86,#7FB2DB);--xp:light-dark(#B7791F,#E0A84A);--ok:light-dark(#2E7D5B,#6CC59B);--warn:light-dark(#A8620A,#E3A04A);--bad:light-dark(#B3412E,#EE8A76);--fd:'Outfit','Figtree',system-ui,sans-serif;--fb:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

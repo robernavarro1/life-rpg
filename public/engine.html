@@ -1,6 +1,6 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@400;500;600&family=Bitter:wght@500;600;700&family=Work+Sans:wght@400;500;600&family=Nunito:wght@400;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Chakra+Petch:wght@400;500;600;700&family=Exo+2:wght@400;500;600;700&family=Bitter:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f2f0f7,#0f0d1a);--panel:light-dark(#ffffff,#1a1730);--panel2:light-dark(#e9e6f3,#231f3d);
@@ -8,6 +8,7 @@
 --xp:light-dark(#0e9e86,var(--xp));--acc:light-dark(#e2452a,#ff6a4d);--lock:light-dark(#b9b4cc,#4a4470);
 --sky1:light-dark(#ffd9b8,#120f26);--sky2:light-dark(#ffb59a,#2b2152);--hill1:light-dark(#8f86c4,#2a2449);--hill2:light-dark(#6a5fb0,#1d1838);--hill3:light-dark(#4b418f,#141128);--moon:light-dark(#fff3e2,#e9e4ff);--win:#ffcf5a;--label:light-dark(#2b2152,#eeebf8);--skin:#f0c4a0;--road:light-dark(#fff6ea,#d9d2ff);--hl:var(--hl);--dk:var(--dk);--dk2:var(--dk2);--dkl:var(--dkl);--dkt:var(--dkt);--dkm:var(--dkm);--g1:#7cc85f;--g2:#6fbf5a;--mt1:#a9bde6;--mt2:#8ea4d4;--walk:#ffc94a;--fd:var(--fd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis:none;font-kerning:normal}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip;margin:0}
 h1,h2,h3,.g{font-family:var(--fd);line-height:1.08;margin:0}
@@ -42,8 +43,7 @@ h1,h2,h3,.g{font-family:var(--fd);line-height:1.08;margin:0}
 .avCard .btn.sec{background:var(--dk2);color:var(--dkt)}
 #heroG:focus{outline:none}#heroG:hover #heroBody,#heroG:focus-visible #heroBody{filter:drop-shadow(0 0 6px var(--hl))}
 .neonDeco{display:none}:root[data-style=neon] .neonDeco{display:inline}
-:root[data-style=neon] .card,:root[data-style=neon] .q{box-shadow:0 0 0 1px color-mix(in srgb,var(--hl) 25%,transparent)}
-:root[data-style=neon] .badge{box-shadow:0 0 18px color-mix(in srgb,var(--xp) 45%,transparent)}
+:root[data-style=neon] .card{border-color:color-mix(in srgb,var(--hl) 40%,var(--line))}
 .simple #t-arbol,.simple #t-finanzas,.simple #t-calendario,.simple #t-logros,.simple .chap{display:none!important}
 .chap{margin-top:10px;font-size:14px;color:var(--mute)}.chap b{color:var(--ink)}
 .badge{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:3px solid var(--xp);font:700 30px var(--fd)}
