@@ -27,3 +27,9 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
 .mode h3{font-size:24px;margin-bottom:6px}
 .err{color:#ff8a7a;font-size:14px;margin-top:8px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--mute);font:600 14px "Chakra Petch",sans-serif;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--acc);color:#fff}
+.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;margin:4px 0;cursor:pointer}
+.check input{width:20px;height:20px}
+input[type=password]{width:100%;font:16px Inter,sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}

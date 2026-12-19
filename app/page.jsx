@@ -1,30 +1,72 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { supabase } from '../lib/supabase';
+import { supabase, rememberDevice, setRememberDevice } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
 import { MODES } from '../lib/modes';
 
 function Login() {
+  const [tab, setTab] = useState('link');
   const [email, setEmail] = useState('');
+  const [pass, setPass] = useState('');
+  const [remember, setRemember] = useState(true);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setRemember(rememberDevice()); }, []);
   async function send(e) {
-    e.preventDefault(); setErr('');
-    const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
-    if (error) setErr('No se pudo enviar el enlace. Revisa el email.'); else setSent(true);
+    e.preventDefault(); setErr(''); setBusy(true);
+    setRememberDevice(remember);
+    if (tab === 'link') {
+      const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
+      if (error) setErr(error.status === 429 ? 'Se han enviado demasiados emails. Espera un rato o entra con contraseña.' : 'No se pudo enviar el enlace. Revisa el email.'); else setSent(true);
+    } else {
+      const { error } = await supabase().auth.signInWithPassword({ email, password: pass });
+      if (error) setErr('Email o contraseña incorrectos. Si aún no tienes contraseña, entra con enlace y créala en Perfil.');
+    }
+    setBusy(false);
   }
-  return sent ? (
+  if (sent) return (
     <div className="card" style={{ maxWidth: 380, margin: '32px auto 0' }}>
       <h3 className="g">Revisa tu correo ✉️</h3>
-      <p className="small">Te hemos enviado un enlace mágico a <b>{email}</b>. Ábrelo en este dispositivo para entrar.</p>
+      <p className="small">Te hemos enviado un enlace a <b>{email}</b>. Ábrelo en este mismo dispositivo y navegador para entrar.</p>
+      <p className="small">Consejo: una vez dentro, crea una contraseña en <b>Perfil</b> y no volverás a necesitar emails.</p>
     </div>
-  ) : (
-    <form onSubmit={send} className="menu">
-      <label htmlFor="email" style={{ textAlign: 'left' }}>Entra o crea tu cuenta con tu email</label>
+  );
+  return (
+    <form onSubmit={send} className="menu" style={{ textAlign: 'left' }}>
+      <div className="seg" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'link'} onClick={() => setTab('link')}>Enlace por email</button>
+        <button type="button" role="tab" aria-selected={tab === 'pass'} onClick={() => setTab('pass')}>Contraseña</button>
+      </div>
+      <label htmlFor="email">Email</label>
       <input id="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" autoComplete="email" />
-      <button className="btn" type="submit">Enviar enlace de acceso</button>
+      {tab === 'pass' && <>
+        <label htmlFor="pass">Contraseña</label>
+        <input id="pass" type="password" required minLength={8} value={pass} onChange={e => setPass(e.target.value)} autoComplete="current-password" />
+      </>}
+      <label className="check"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> Recordar este dispositivo</label>
+      <button className="btn" type="submit" disabled={busy}>{busy ? 'Un momento…' : tab === 'link' ? 'Enviar enlace de acceso' : 'Entrar'}</button>
       {err && <div className="err">{err}</div>}
+    </form>
+  );
+}
+
+function PasswordBox() {
+  const [p1, setP1] = useState('');
+  const [msg, setMsg] = useState('');
+  async function save(e) {
+    e.preventDefault();
+    const { error } = await supabase().auth.updateUser({ password: p1 });
+    setMsg(error ? 'No se pudo guardar. Usa al menos 8 caracteres.' : '✓ Contraseña guardada. Ya puedes entrar sin emails.');
+    if (!error) setP1('');
+  }
+  return (
+    <form onSubmit={save} style={{ marginTop: 14 }}>
+      <label htmlFor="newpass">Crear o cambiar contraseña</label>
+      <input id="newpass" type="password" minLength={8} required value={p1} onChange={e => setP1(e.target.value)} autoComplete="new-password" placeholder="Mínimo 8 caracteres" />
+      <button className="btn sec" style={{ marginTop: 8, width: '100%' }} type="submit">Guardar contraseña</button>
+      {msg && <div className="small" style={{ marginTop: 6 }}>{msg}</div>}
     </form>
   );
 }
@@ -86,6 +128,8 @@ export default function Home() {
             <h3 className="g">Perfil</h3>
             <p className="small">Sesión iniciada como <b>{session.user.email}</b></p>
             <p className="small">Tus partidas son privadas: solo tú puedes verlas.</p>
+            <p className="small">Dispositivo: {rememberDevice() ? 'recordado (la sesión sigue abierta)' : 'no recordado (se cierra al salir)'}</p>
+            <PasswordBox />
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={e => e.target.files[0] && importSave(e.target.files[0])} />
             <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
               <button className="btn sec" onClick={() => fileRef.current.click()}>📥 Importar partida</button>
