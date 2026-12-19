@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { useSession } from '../../../lib/useSession';
-import { MODES, modeCss } from '../../../lib/modes';
+import { MODES, modeCss, blendOf } from '../../../lib/modes';
 import { createBridge } from '../../../lib/bridge';
 
 export default function Play() {
@@ -31,11 +31,11 @@ export default function Play() {
     bridgeRef.current = bridge;
     window.__rpgDb = bridge.db;
     window.__rpgSample = bridge.sample;
-    const cfg = JSON.stringify({ saveId: save.id, mode: save.mode, content: save.content }).replace(/</g, '\\u003c');
+    const cfg = JSON.stringify({ saveId: save.id, mode: save.mode, content: { ...save.content, blend: blendOf(save) } }).replace(/</g, '\\u003c');
     fetch('/engine.html').then(r => r.text()).then(engine => {
       frame.current.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         + '<script>window.__RPG__=' + cfg + ';window.claude={use:async function(n){return n==="db"?parent.__rpgDb:n==="sample"?parent.__rpgSample:null}};<\/script>'
-        + '<style>body{margin:0}</style></head><body>' + engine + '<style>' + modeCss(mode) + '</style></body></html>';
+        + '<style>body{margin:0}</style></head><body>' + engine + '<style>' + modeCss(mode, blendOf(save)) + '</style></body></html>';
     });
     const flush = () => bridge.flush();
     window.addEventListener('pagehide', flush);
@@ -48,7 +48,7 @@ export default function Play() {
     <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: mode?.tokens.bg }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px max(3vw,12px)', paddingTop: 'max(8px,env(safe-area-inset-top))', background: mode?.tokens.panel, color: mode?.tokens.ink, borderBottom: '1px solid ' + (mode?.tokens.line || '#333') }}>
         <button className="btn sec" style={{ minHeight: 40, padding: '0 14px' }} onClick={() => { bridgeRef.current?.flush(); router.push('/'); }}>☰ Menú</button>
-        <span className="g" style={{ flex: 1 }}>{mode?.icon} {save?.title || 'Cargando…'}</span>
+        <span className="g" style={{ flex: 1 }}>{mode?.icon}{save && blendOf(save) ? ' ' + MODES[blendOf(save)].icon : ''} {save?.title || 'Cargando…'}</span>
         <span className="small">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin guardar' : ''}</span>
       </div>
       <iframe ref={frame} title="Partida" style={{ flex: 1, border: 0, width: '100%' }} />
