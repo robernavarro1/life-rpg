@@ -89,13 +89,14 @@ export default function Home() {
     setMsg('');
     try {
       const s = JSON.parse(await file.text());
-      if (s.format !== 'life-rpg-save' || !MODES[s.mode] || !s.content?.M) throw new Error('formato');
+      if (s.format !== 'life-rpg-save' || !MODES[s.mode] || !s.content?.M) { setMsg('Ese archivo no es una partida válida.'); return; }
+      setMsg('Importando…');
       const { data, error } = await supabase().from('saves')
         .insert({ title: s.title || 'Partida importada', mode: s.mode, content: s.content, docs: s.docs || {} })
         .select('id').single();
-      if (error) throw error;
+      if (error) { setMsg('No se pudo guardar la partida: ' + (error.message || error.code)); return; }
       router.push('/partida/' + data.id);
-    } catch { setMsg('Ese archivo no es una partida válida.'); }
+    } catch { setMsg('No se pudo leer el archivo. ¿Es el .json de la partida?'); }
   }
 
   return (

@@ -41,3 +41,8 @@ begin
 end $$;
 revoke all on function public.bump_maestro() from public;
 grant execute on function public.bump_maestro() to authenticated;
+
+-- Permisos de la web (los proyectos nuevos de Supabase no los dan por defecto)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.saves to authenticated;
+grant select on public.maestro_usage to authenticated;
