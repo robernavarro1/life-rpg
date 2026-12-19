@@ -1,5 +1,6 @@
 import './globals.css';
 import { PrefsApply } from '../components/Prefs';
+import { STYLE_CSS, FONT_URL } from '../lib/design';
 
 export const metadata = {
   title: 'Life RPG',
@@ -13,7 +14,8 @@ export default function RootLayout({ children }) {
     <html lang="es">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href={FONT_URL} rel="stylesheet" />
+        <style dangerouslySetInnerHTML={{ __html: STYLE_CSS }} />
       </head>
       <body><PrefsApply />{children}</body>
     </html>

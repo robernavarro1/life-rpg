@@ -76,6 +76,14 @@ export default function Home() {
   const session = useSession();
   const router = useRouter();
   const [saves, setSaves] = useState(null);
+  const [delId, setDelId] = useState(null), [delBusy, setDelBusy] = useState(false), [delMsg, setDelMsg] = useState('');
+  async function removeSave(id) {
+    setDelBusy(true);
+    const { error } = await supabase().from('saves').delete().eq('id', id);
+    setDelBusy(false); setDelId(null);
+    if (error) { setDelMsg('No se pudo eliminar: ' + (error.message || error.code)); return; }
+    setSaves(x => x.filter(v => v.id !== id)); setDelMsg('Partida eliminada.');
+  }
   const [view, setView] = useState('menu');
   const [msg, setMsg] = useState('');
   const fileRef = useRef();
@@ -108,7 +116,7 @@ export default function Home() {
         {session === undefined ? null : !session ? <Login /> : view === 'menu' ? (
           <div className="menu">
             <button className="btn" onClick={() => router.push('/nueva')}>⚔️ Nueva partida</button>
-            <button className="btn sec" disabled={!saves?.length} onClick={() => saves.length === 1 ? router.push('/partida/' + saves[0].id) : setView('continue')}>
+            <button className="btn sec" disabled={!saves?.length} onClick={() => setView('continue')}>
               ▶ Continuar{saves?.length ? '' : ' (sin partidas)'}
             </button>
             <button className="btn sec" onClick={() => setView('profile')}>👤 Perfil</button>
@@ -131,12 +139,26 @@ export default function Home() {
         ) : view === 'continue' ? (
           <div style={{ maxWidth: 480, margin: '24px auto 0' }}>
             <div className="saves">
-              {saves.map(s => (
-                <button key={s.id} className="save" onClick={() => router.push('/partida/' + s.id)}>
-                  <span className="ic" style={{ background: MODES[s.mode]?.tokens.panel2, color: MODES[s.mode]?.tokens.xp }}>{MODES[s.mode]?.icon}</span>
-                  <span style={{ flex: 1 }}><b className="g" style={{ fontSize: 18 }}>{s.title}</b><br /><span className="small">{MODES[s.mode]?.name} · {new Date(s.updated_at).toLocaleDateString('es-ES')}</span></span>
-                </button>
+              {saves.map(s => delId === s.id ? (
+                <div key={s.id} className="delConfirm" role="alertdialog" aria-labelledby={'del-' + s.id}>
+                  <b id={'del-' + s.id}>¿Eliminar «{s.title}»?</b>
+                  <div className="small">Se borra para siempre, con todo su progreso. No se puede deshacer. Si quieres conservar una copia, no la elimines todavía.</div>
+                  <div className="row2">
+                    <button className="btn danger" disabled={delBusy} onClick={() => removeSave(s.id)}>{delBusy ? 'Eliminando…' : 'Sí, eliminar'}</button>
+                    <button className="btn sec" onClick={() => setDelId(null)}>Cancelar</button>
+                  </div>
+                </div>
+              ) : (
+                <div key={s.id} className="saveRow">
+                  <button className="save" onClick={() => router.push('/partida/' + s.id)}>
+                    <span className="ic" style={{ background: MODES[s.mode]?.tokens.panel2, color: MODES[s.mode]?.tokens.xp }}>{MODES[s.mode]?.icon}</span>
+                    <span style={{ flex: 1 }}><b className="g" style={{ fontSize: 18 }}>{s.title}</b><br /><span className="small">{MODES[s.mode]?.name} · {new Date(s.updated_at).toLocaleDateString('es-ES')}</span></span>
+                  </button>
+                  <button className="saveDel" aria-label={'Eliminar ' + s.title} title="Eliminar partida" onClick={() => { setDelMsg(''); setDelId(s.id); }}>🗑</button>
+                </div>
               ))}
+              {!saves.length && <p className="small">No tienes partidas guardadas.</p>}
+              {delMsg && <p className="small" role="status">{delMsg}</p>}
             </div>
             <button className="btn sec" style={{ marginTop: 16 }} onClick={() => setView('menu')}>← Volver</button>
           </div>

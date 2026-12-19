@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabase';
 import { useSession } from '../../../lib/useSession';
 import { MODES, modeCss, blendOf } from '../../../lib/modes';
 import { PREFS_SCRIPT } from '../../../lib/prefs';
+import { StylePicker } from '../../../components/Prefs';
 import { createBridge } from '../../../lib/bridge';
 
 export default function Play() {
@@ -50,6 +51,7 @@ export default function Play() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px max(3vw,12px)', paddingTop: 'max(8px,env(safe-area-inset-top))', background: 'var(--panel)', color: 'var(--ink)', borderBottom: '1px solid var(--line)' }}>
         <button className="btn sec" style={{ minHeight: 40, padding: '0 14px' }} onClick={() => { bridgeRef.current?.flush(); router.push('/'); }}>☰ Menú</button>
         <span className="g" style={{ flex: 1 }}>{mode?.icon}{save && blendOf(save) ? ' ' + MODES[blendOf(save)].icon : ''} {save?.title || 'Cargando…'}</span>
+        <StylePicker frame={frame} />
         <span className="small">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin guardar' : ''}</span>
       </div>
       <iframe ref={frame} title="Partida" style={{ flex: 1, border: 0, width: '100%' }} />

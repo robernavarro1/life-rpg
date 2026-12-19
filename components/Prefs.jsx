@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getPrefs, setPrefs, applyPrefs } from '../lib/prefs';
+import { STYLES } from '../lib/design';
 
 // Aplica las preferencias al cargar cualquier pantalla.
 export function PrefsApply() {
@@ -34,7 +35,29 @@ export function PrefsPanel() {
       <Seg id="pd" label="Cantidad de información" value={p.depth} onChange={up('depth')} options={[['simple', 'Sencilla'], ['full', 'Completa']]} />
       <p className="small" style={{ margin: '4px 0 0' }}>{p.depth === 'simple' ? 'Solo lo esencial: tu personaje, misiones y diarias.' : 'Todo: árbol, finanzas, calendario, logros y estadísticas.'}</p>
       <Seg id="ps" label="Tamaño de texto" value={p.size} onChange={up('size')} options={[['m', 'Normal'], ['l', 'Grande'], ['xl', 'Muy grande']]} />
+      <Seg id="pst" label="Estilo visual" value={p.style} onChange={up('style')} options={STYLES.map(x => [x[0], x[1]])} />
+      <p className="small" style={{ margin: '4px 0 0' }}>{(STYLES.find(x => x[0] === p.style) || STYLES[0])[2]}</p>
       <Seg id="pt" label="Tema" value={p.theme} onChange={up('theme')} options={[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']]} />
     </div>
+  );
+}
+
+// Selector rápido de estilo (como un interruptor de modo noche). `frame` = iframe del juego, si lo hay.
+export function StylePicker({ frame }) {
+  const [p, setP] = useState(null);
+  useEffect(() => { setP(getPrefs()); }, []);
+  if (!p) return null;
+  const pick = v => {
+    const n = setPrefs({ style: v }); setP(n);
+    try { const d = frame?.current?.contentDocument; if (d) d.documentElement.setAttribute('data-style', v); } catch {}
+  };
+  return (
+    <label className="stylePick" title="Estilo visual">
+      <span aria-hidden="true">◐</span>
+      <span className="sr">Estilo visual</span>
+      <select value={p.style} onChange={e => pick(e.target.value)}>
+        {STYLES.map(x => <option key={x[0]} value={x[0]}>{x[1]}</option>)}
+      </select>
+    </label>
   );
 }
