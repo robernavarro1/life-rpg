@@ -27,6 +27,7 @@ Cada partida guarda dos cosas: `content` (el mundo y las misiones de ese jugador
 - [x] Fase 1 · Cimientos: partidas por jugador, guardado en Supabase, motor reutilizado
 - [x] Fase 2 · Pantalla de inicio y 3 modos (paleta, mundo, guardianes, atributos, hábitos)
 - [ ] Fase 2b · Escenario del mapa y avatar propios de cada modo
+- [x] Recomendador inteligente de modos (puntuación ponderada, combinaciones, plan de sesión, comparador)
 - [ ] Fase 3 · Cuestionario de descubrimiento + propuesta personalizada del Maestro
 - [x] Fase 4a · Forja de misiones: crear, editar y eliminar misiones propias, con ayuda opcional del Maestro
 - [x] Fase 4b · Asistente conversacional de misiones (preguntas de seguimiento y etapas)

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { useSession } from '../../lib/useSession';
@@ -13,6 +13,7 @@ export default function NewGame() {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  useEffect(() => { const m = new URLSearchParams(window.location.search).get('mode'); if (m && MODE_LIST.some(x => x.id === m)) setMode(m); }, []);
 
   async function create() {
     setBusy(true); setErr('');

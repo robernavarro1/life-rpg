@@ -111,6 +111,21 @@ export default function Home() {
               ▶ Continuar{saves?.length ? '' : ' (sin partidas)'}
             </button>
             <button className="btn sec" onClick={() => setView('profile')}>👤 Perfil</button>
+            <div className="homeReco">
+              <h2 className="g">¿Qué te apetece jugar hoy?</h2>
+              <p className="small" style={{ margin: '6px 0 0' }}>Cuéntanos qué buscas y te recomendaremos la mejor experiencia de juego. Incluso podemos combinar varios modos para ti.</p>
+              <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={() => router.push('/recomendador')}>✨ ENCONTRAR MI MODO DE JUEGO</button>
+              <div className="row2">
+                <button className="btn sec" onClick={() => router.push('/recomendador?m=quick')}>⚡ Rápida (3 preguntas)</button>
+                <button className="btn sec" onClick={() => router.push('/recomendador?m=mood')}>🙂 Según cómo estoy hoy</button>
+                <button className="btn sec" onClick={() => router.push('/nueva')}>🗺️ Explorar modos</button>
+              </div>
+              {session.user.user_metadata?.plan && (() => { const pl = session.user.user_metadata.plan; return (
+                <div className="small" style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+                  <b style={{ color: 'var(--ink)' }}>📋 Tu plan guardado{pl.minutes ? ' · ' + pl.minutes + ' min' : ''}</b>
+                  <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{(pl.plan || []).map((x, k) => <li key={k}>{x.min} min · {x.what} ({MODES[x.mode]?.name})</li>)}</ul>
+                </div>); })()}
+            </div>
           </div>
         ) : view === 'continue' ? (
           <div style={{ maxWidth: 480, margin: '24px auto 0' }}>
