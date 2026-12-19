@@ -1,5 +1,5 @@
 /* Sistema de diseño Life RPG — tokens generados desde lib/design.js (mantener sincronizados) */
-:root{color-scheme:light dark;--bg:light-dark(#F6F4F0,#141518);--panel:light-dark(#FFFFFF,#1E2024);--panel2:light-dark(#EEEBE5,#272A2F);--line:light-dark(#DEDAD3,#34373D);--ink:light-dark(#1C1D21,#EEECE8);--mute:light-dark(#5E5F66,#A9A9AE);--acc:light-dark(#2E5E86,#7FB2DB);--xp:light-dark(#B7791F,#E0A84A);--ok:light-dark(#2E7D5B,#6CC59B);--warn:light-dark(#A8620A,#E3A04A);--bad:light-dark(#B3412E,#EE8A76);--fd:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--fb:var(--fd)}
+:root{color-scheme:light dark;--bg:light-dark(#F6F4F0,#141518);--panel:light-dark(#FFFFFF,#1E2024);--panel2:light-dark(#EEEBE5,#272A2F);--line:light-dark(#DEDAD3,#34373D);--ink:light-dark(#1C1D21,#EEECE8);--mute:light-dark(#5E5F66,#A9A9AE);--acc:light-dark(#2E5E86,#7FB2DB);--xp:light-dark(#B7791F,#E0A84A);--ok:light-dark(#2E7D5B,#6CC59B);--warn:light-dark(#A8620A,#E3A04A);--bad:light-dark(#B3412E,#EE8A76);--fd:'Outfit','Figtree',system-ui,sans-serif;--fb:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .card{box-shadow:none}
 h1,h2,h3{font-weight:700;letter-spacing:-.3px}
@@ -85,3 +85,4 @@ input[type=password]{width:100%;font:16px var(--fb);min-height:48px;padding:10px
 .saveDel:hover{color:var(--bad);border-color:var(--bad)}
 .delConfirm{padding:12px 14px;border-radius:14px;border:1px solid var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel));text-align:left}
 .delConfirm .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn.danger{background:var(--bad);color:#fff}
+.saveDel{display:grid;place-items:center}.eyebrow{font-size:15px;letter-spacing:.2px}

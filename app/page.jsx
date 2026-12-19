@@ -1,5 +1,6 @@
 'use client';
 import { PrefsPanel } from '../components/Prefs';
+import Icon from '../components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, rememberDevice, setRememberDevice } from '../lib/supabase';
@@ -29,7 +30,7 @@ function Login() {
   }
   if (sent) return (
     <div className="card" style={{ maxWidth: 380, margin: '32px auto 0' }}>
-      <h3 className="g">Revisa tu correo ✉️</h3>
+      <h3 className="g">Revisa tu correo</h3>
       <p className="small">Te hemos enviado un enlace a <b>{email}</b>. Ábrelo en este mismo dispositivo y navegador para entrar.</p>
       <p className="small">Consejo: una vez dentro, crea una contraseña en <b>Perfil</b> y no volverás a necesitar emails.</p>
     </div>
@@ -59,7 +60,7 @@ function PasswordBox() {
   async function save(e) {
     e.preventDefault();
     const { error } = await supabase().auth.updateUser({ password: p1 });
-    setMsg(error ? 'No se pudo guardar. Usa al menos 8 caracteres.' : '✓ Contraseña guardada. Ya puedes entrar sin emails.');
+    setMsg(error ? 'No se pudo guardar. Usa al menos 8 caracteres.' : 'Contraseña guardada. Ya puedes entrar sin emails.');
     if (!error) setP1('');
   }
   return (
@@ -111,27 +112,27 @@ export default function Home() {
   return (
     <main className="hero">
       <div className="wrap">
-        <div className="small" style={{ letterSpacing: 2 }}>TU VIDA · TU MUNDO · TUS MISIONES</div>
+        <div className="small eyebrow">Tu vida, tu mundo, tus misiones</div>
         <h1 className="title g">Life RPG</h1>
         {session === undefined ? null : !session ? <Login /> : view === 'menu' ? (
           <div className="menu">
-            <button className="btn" onClick={() => router.push('/nueva')}>⚔️ Nueva partida</button>
+            <button className="btn" onClick={() => router.push('/nueva')}><Icon name="plus" /> Nueva partida</button>
             <button className="btn sec" disabled={!saves?.length} onClick={() => setView('continue')}>
-              ▶ Continuar{saves?.length ? '' : ' (sin partidas)'}
+              <Icon name="play" /> Continuar{saves?.length ? '' : ' (sin partidas)'}
             </button>
-            <button className="btn sec" onClick={() => setView('profile')}>👤 Perfil</button>
+            <button className="btn sec" onClick={() => setView('profile')}><Icon name="user" /> Perfil</button>
             <div className="homeReco">
               <h2 className="g">¿Qué te apetece jugar hoy?</h2>
               <p className="small" style={{ margin: '6px 0 0' }}>Cuéntanos qué buscas y te recomendaremos la mejor experiencia de juego. Incluso podemos combinar varios modos para ti.</p>
-              <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={() => router.push('/recomendador')}>✨ ENCONTRAR MI MODO DE JUEGO</button>
+              <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={() => router.push('/recomendador')}><Icon name="compass" /> Encontrar mi modo de juego</button>
               <div className="row2">
-                <button className="btn sec" onClick={() => router.push('/recomendador?m=quick')}>⚡ Rápida (3 preguntas)</button>
-                <button className="btn sec" onClick={() => router.push('/recomendador?m=mood')}>🙂 Según cómo estoy hoy</button>
-                <button className="btn sec" onClick={() => router.push('/nueva')}>🗺️ Explorar modos</button>
+                <button className="btn sec" onClick={() => router.push('/recomendador?m=quick')}><Icon name="bolt" size={18} /> Rápida (3 preguntas)</button>
+                <button className="btn sec" onClick={() => router.push('/recomendador?m=mood')}><Icon name="mood" size={18} /> Según cómo estoy hoy</button>
+                <button className="btn sec" onClick={() => router.push('/nueva')}><Icon name="map" size={18} /> Explorar modos</button>
               </div>
               {session.user.user_metadata?.plan && (() => { const pl = session.user.user_metadata.plan; return (
                 <div className="small" style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
-                  <b style={{ color: 'var(--ink)' }}>📋 Tu plan guardado{pl.minutes ? ' · ' + pl.minutes + ' min' : ''}</b>
+                  <b style={{ color: 'var(--ink)' }}>Tu plan guardado{pl.minutes ? ' · ' + pl.minutes + ' min' : ''}</b>
                   <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{(pl.plan || []).map((x, k) => <li key={k}>{x.min} min · {x.what} ({MODES[x.mode]?.name})</li>)}</ul>
                 </div>); })()}
             </div>
@@ -151,10 +152,10 @@ export default function Home() {
               ) : (
                 <div key={s.id} className="saveRow">
                   <button className="save" onClick={() => router.push('/partida/' + s.id)}>
-                    <span className="ic" style={{ background: MODES[s.mode]?.tokens.panel2, color: MODES[s.mode]?.tokens.xp }}>{MODES[s.mode]?.icon}</span>
+                    <span className="ic" style={{ background: MODES[s.mode]?.tokens.panel2, color: MODES[s.mode]?.tokens.xp }}><Icon name={s.mode} size={24} /></span>
                     <span style={{ flex: 1 }}><b className="g" style={{ fontSize: 18 }}>{s.title}</b><br /><span className="small">{MODES[s.mode]?.name} · {new Date(s.updated_at).toLocaleDateString('es-ES')}</span></span>
                   </button>
-                  <button className="saveDel" aria-label={'Eliminar ' + s.title} title="Eliminar partida" onClick={() => { setDelMsg(''); setDelId(s.id); }}>🗑</button>
+                  <button className="saveDel" aria-label={'Eliminar ' + s.title} title="Eliminar partida" onClick={() => { setDelMsg(''); setDelId(s.id); }}><Icon name="trash" /></button>
                 </div>
               ))}
               {!saves.length && <p className="small">No tienes partidas guardadas.</p>}
@@ -172,7 +173,7 @@ export default function Home() {
             <PrefsPanel />
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={e => e.target.files[0] && importSave(e.target.files[0])} />
             <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
-              <button className="btn sec" onClick={() => fileRef.current.click()}>📥 Importar partida</button>
+              <button className="btn sec" onClick={() => fileRef.current.click()}><Icon name="upload" /> Importar partida</button>
               <button className="btn sec" onClick={() => supabase().auth.signOut()}>Cerrar sesión</button>
               <button className="btn sec" onClick={() => setView('menu')}>← Volver</button>
             </div>
