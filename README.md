@@ -28,5 +28,6 @@ Cada partida guarda dos cosas: `content` (el mundo y las misiones de ese jugador
 - [x] Fase 2 · Pantalla de inicio y 3 modos (paleta, mundo, guardianes, atributos, hábitos)
 - [ ] Fase 2b · Escenario del mapa y avatar propios de cada modo
 - [ ] Fase 3 · Cuestionario de descubrimiento + propuesta personalizada del Maestro
-- [ ] Fase 4 · Nuevas Misiones (manual + asistente)
+- [x] Fase 4a · Forja de misiones: crear, editar y eliminar misiones propias, con ayuda opcional del Maestro
+- [ ] Fase 4b · Asistente conversacional de misiones (preguntas de seguimiento y etapas)
 - [ ] Fase 5 · Progresión dinámica (etapas y oportunidades)

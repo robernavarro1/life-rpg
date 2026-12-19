@@ -204,6 +204,26 @@ textarea:focus-visible{outline:3px solid var(--xp);outline-offset:1px}
 .hudIc{flex:none;font-size:16px}
 .qgroup h3 .small{font-family:Inter,sans-serif;margin-left:6px}
 .pinS.on{background:#8d62e0;color:#fff;border-color:#8d62e0}
+
+.forgeBtn{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:16px 18px;margin:0 0 18px;border-radius:16px;border:2px dashed var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--panel));color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s}
+.forgeBtn:hover{transform:translateY(-2px)}.forgeBtn .ft{flex:1;display:grid;gap:2px}.forgeBtn b{font-size:19px}
+.fi{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:var(--panel2);border:1px solid var(--line)}.fi.big{width:60px;height:60px;font-size:32px}
+.forgeBtn .plus{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-size:22px;font-weight:700}
+.forgeHero{display:flex;gap:14px;align-items:center;margin:8px 0 16px;padding:14px;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 16%,var(--panel2)),var(--panel2))}
+.fin{width:100%;font:16px Inter,sans-serif;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin:4px 0 12px}
+.fin:focus-visible{outline:3px solid var(--xp);outline-offset:1px}
+#sheet label{margin-top:4px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.fchip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 14px "Chakra Petch",sans-serif;cursor:pointer}
+.fchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.fstep{display:flex;gap:8px;align-items:center}.fstep .fin{margin:4px 0}
+.fnum{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font:700 13px "Chakra Petch",sans-serif;color:var(--xp)}
+.fx{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px;margin-top:10px}
+.maestroBox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;margin:2px 0 6px;border-radius:12px;border:1px solid color-mix(in srgb,#8d62e0 45%,var(--line));background:color-mix(in srgb,#8d62e0 12%,var(--panel))}
+.maestroBox>div{flex:1;min-width:200px}
+.ferr{color:var(--acc);font-weight:600;margin-top:8px;min-height:1em}
+.mine{color:var(--xp);font-weight:600}
 .lbl{font:600 14px "Chakra Petch",sans-serif;fill:#fff;paint-order:stroke;stroke:#1b1430;stroke-width:4px;stroke-linejoin:round}
 </style>
 
@@ -346,7 +366,7 @@ const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>ymd(new Date());
 const eur=n=>(n<0?"−":"")+Math.abs(Math.round(n)).toLocaleString("es-ES")+" €";
 const MM=Object.fromEntries(M.map(m=>[m.id,m]));
-const S={done:{},fin:null,snaps:[],habits:{},steps:{},quiz:{},notes:{},pins:[]};
+const S={done:{},fin:null,snaps:[],habits:{},steps:{},quiz:{},notes:{},pins:[],custom:{}};
 let db=null;
 
 const isDone=id=>!!S.done[id];
@@ -381,12 +401,12 @@ function renderTree(){
 let qf="av";
 function renderQuests(){
  const keep=m=>qf==="all"||(qf==="done"?isDone(m.id):!isDone(m.id)),o={av:0,lk:1,done:2};
- let h='<div class="qhead"><div class="chips">'+[["av","Pendientes"],["all","Todas"],["done","Completadas"]].map(c=>'<button class="chip" data-qf="'+c[0]+'" aria-pressed="'+(qf===c[0])+'">'+c[1]+'</button>').join("")+'</div>'+focusDots()+'</div><p class="small" style="margin:-4px 0 18px">Puedes fijar hasta 2 principales, 1 principal y 2 secundarias, o 3 secundarias. Principal = 2 de foco, secundaria = 1.</p>';
+ let h='<button class="forgeBtn" id="forgeBtn"><span class="fi">📜</span><span class="ft"><b class="g">Forjar nueva misión</b><span class="small">¿Te ha surgido algo? Un objetivo, un proyecto o un reto nuevo: conviértelo en misión.</span></span><span class="plus" aria-hidden="true">＋</span></button>'+'<div class="qhead"><div class="chips">'+[["av","Pendientes"],["all","Todas"],["done","Completadas"]].map(c=>'<button class="chip" data-qf="'+c[0]+'" aria-pressed="'+(qf===c[0])+'">'+c[1]+'</button>').join("")+'</div>'+focusDots()+'</div><p class="small" style="margin:-4px 0 18px">Puedes fijar hasta 2 principales, 1 principal y 2 secundarias, o 3 secundarias. Principal = 2 de foco, secundaria = 1.</p>';
  h+=Object.keys(T).map(t=>{const ms=M.filter(m=>m.t===t&&keep(m)).sort((a,b)=>(o[status(a)]-o[status(b)])||prioOf(a.id)-prioOf(b.id));if(!ms.length)return "";
   return '<div class="qgroup"><h3 class="g">'+(t==="main"?"⚔️ Principales":t==="side"?"🗡️ Secundarias":t==="maint"?"🛡️ Mantenimiento":"✨ Oportunidades")+' <span class="small">'+ms.length+'</span></h3>'+ms.map(m=>{const p=prioOf(m.id),pl=PL(p),st=status(m),ns=m.acts.length,ds=stepsDone(m.id),pn=isPinned(m.id);
-  return '<div class="q '+st+(pn?" pinned":"")+'" data-m="'+m.id+'" role="button" tabindex="0"><span class="rk pr-'+pl[1]+'">#'+p+'</span><div><div class="t">'+(pn?"📌 ":"")+esc(m.n)+(QUIZ[m.id]?' <span title="Prueba de sabiduría">🧠'+(stars(m.id)?' <span class="stars">'+starStr(stars(m.id))+'</span>':'')+'</span>':'')+'</div><div class="small">'+pl[0]+' · '+(st==="lk"?"Bloqueada":st==="done"?"Completada":ds+"/"+ns+" pasos")+'</div></div>'+
+  return '<div class="q '+st+(pn?" pinned":"")+'" data-m="'+m.id+'" role="button" tabindex="0"><span class="rk pr-'+pl[1]+'">#'+p+'</span><div><div class="t">'+(pn?"📌 ":"")+esc(m.n)+(QUIZ[m.id]?' <span title="Prueba de sabiduría">🧠'+(stars(m.id)?' <span class="stars">'+starStr(stars(m.id))+'</span>':'')+'</span>':'')+'</div><div class="small">'+(m.custom?'<span class="mine">✍️ Forjada por ti</span> · ':'')+pl[0]+' · '+(m.kind&&KIND[m.kind]?KIND[m.kind]+' · ':'')+(st==="lk"?"Bloqueada":st==="done"?"Completada":ds+"/"+ns+" pasos")+'</div></div>'+
   (st==="av"?'<button class="pinS'+(pn?" on":"")+'" data-pin="'+m.id+'" aria-label="'+(pn?"Desfijar":"Fijar")+'">'+(pn?"📌 Fijada":"Fijar")+'</button>':'<span class="xp">+'+m.xp+'</span>')+'</div>'}).join("")+'</div>'}).join("");
- $("quests").innerHTML=h;
+ $("quests").innerHTML=h;$("forgeBtn").onclick=()=>openForge();
 }
 function renderHud(){
  const ps=pins(),rec=recommended();let col=false;try{col=localStorage.getItem("hudCol")==="1"}catch(e){}
@@ -478,10 +498,13 @@ function openM(id,keep){
  '<dt>Desbloquea</dt><dd>'+(M.filter(x=>x.req.includes(m.id)).map(x=>esc(x.n)).join(", ")||"—")+'</dd>'+(m.due?'<dt>Fecha objetivo</dt><dd>'+esc(m.due)+'</dd>':'')+'</dl>'+
  '<h4 class="sh">📖 Diario de aventura</h4><textarea id="note" rows="3" placeholder="Qué has aprendido, qué ha funcionado, qué no…">'+esc(S.notes[id]||"")+'</textarea>';
  const miss=[];if(ds<ns)miss.push("marca los "+(ns-ds)+" pasos que faltan");if(!quizOk(id))miss.push("supera la prueba de sabiduría");
+ if(m.custom)h+='<div class="row" style="margin-top:14px"><button class="btn sec" id="xEdit">✏️ Editar</button><button class="btn sec" id="xDel">🗑️ Eliminar</button><span class="small" id="xDelQ"></span></div>';
  h+='<div class="row" style="margin-top:16px">'+(st==="done"?'<span class="small">Completada '+esc(S.done[id])+'</span><button class="btn sec" id="xUndo">Deshacer</button>':
   st==="lk"?'<button class="btn" disabled>Bloqueada</button>':'<button class="btn big" id="xDo" '+(ready(id)?"":"disabled")+'>'+(ready(id)?"⚔️ Completar misión · +"+m.xp+" XP":"Para completar: "+miss.join(" y "))+'</button>')+'</div>';
  $("sheet").innerHTML=h;$("sheetBg").hidden=false;$("sheet").scrollTop=sc;if(!keep)$("xClose").focus();
  $("xClose").onclick=closeM;
+ if($("xEdit"))$("xEdit").onclick=()=>openForge(MM[id]);
+ if($("xDel"))$("xDel").onclick=()=>{const b=$("xDel");if(b.dataset.c){deleteCustom(id)}else{b.dataset.c="1";b.textContent="⚠️ Pulsa otra vez para eliminar";$("xDelQ").textContent="No se puede deshacer."}};
  if($("xDo"))$("xDo").onclick=()=>{closeM();setDone(id,true)};
  if($("xUndo"))$("xUndo").onclick=()=>{setDone(id,false);openM(id,true)};
  $("sheet").querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const s={...(S.steps[id]||{})},i=b.dataset.step;s[i]=!s[i];S.steps[id]=s;put("steps/"+id,s);render();openM(id,true)});
@@ -539,6 +562,82 @@ async function setPin(id){
   p=p.concat(id);toast("📌 Fijada: "+MM[id].n+" · foco "+(focusUsed()+pcost(id))+"/4")}
  S.pins=p;render();put("meta/pin",{ids:p});
 }
+/* ===== Forja de misiones (misiones creadas por el jugador) ===== */
+function applyCustom(){
+ for(let i=M.length-1;i>=0;i--)if(M[i].custom)M.splice(i,1);
+ for(const k of Object.keys(MM))if(MM[k].custom)delete MM[k];
+ for(const m of Object.values(S.custom||{})){
+  if(!m||!m.id||MM[m.id])continue;
+  const acts=(Array.isArray(m.acts)?m.acts:[]).map(String).filter(x=>x.trim());
+  const mm={...m,custom:true,req:[],acts:acts.length?acts:["Dar el primer paso."]};
+  M.push(mm);MM[mm.id]=mm;PRIO[mm.id]=[mm.prio||12,mm.prioWhy||"Misión forjada por ti."];
+ }
+}
+const KIND={once:"Puntual",rec:"Recurrente",proj:"Proyecto"};
+const DIFF={"Fácil":40,"Media":80,"Difícil":150};
+const PRIOSEL=[["u",2,"Urgente"],["h",6,"Alta"],["m",12,"Media"],["l",20,"Baja"]];
+let forge=null;
+function openForge(edit){
+ forge=edit?{...edit,acts:[...edit.acts]}:{id:"u"+Date.now().toString(36),n:"",t:"side",kind:"once",b:(B[0]||{}).id,d:"Media",goal:"",why:"",acts:["",""],ok:"",time:"",due:"",prio:12};
+ drawForge();$("sheetBg").hidden=false;setTimeout(()=>$("fgN")&&$("fgN").focus(),50);
+}
+function chipRow(name,opts,cur){return '<div class="fchips">'+opts.map(([v,l])=>'<button type="button" class="fchip'+(String(cur)===String(v)?" on":"")+'" data-f="'+name+'" data-v="'+esc(v)+'">'+l+'</button>').join("")+'</div>'}
+function drawForge(){
+ const f=forge,isEdit=!!MM[f.id]&&MM[f.id].custom;
+ $("sheet").innerHTML='<div class="row" style="justify-content:space-between"><span class="small">'+(isEdit?"Editar misión":"Forja de misiones")+'</span><button class="btn sec" id="fgClose">Cerrar</button></div>'+
+ '<div class="forgeHero"><span class="fi big">📜</span><div><h3 class="g" id="mTitle" style="margin:0">'+(isEdit?"Reforjar misión":"Forjar nueva misión")+'</h3><p class="small" style="margin:4px 0 0">Un objetivo nuevo, algo que te ha surgido o un proyecto que quieres empezar. Conviértelo en una misión con pasos claros.</p></div></div>'+
+ '<label for="fgN">Nombre de la misión</label><input id="fgN" class="fin" maxlength="60" placeholder="Ej.: El arte del tarot, Operación Entrevista…" value="'+esc(f.n)+'">'+
+ '<label for="fgG">¿Qué quieres conseguir?</label><textarea id="fgG" rows="2" placeholder="Ej.: Aprender las bases del tarot y hacer mi primera tirada completa.">'+esc(f.goal)+'</textarea>'+
+ '<div class="maestroBox"><div><b class="g">✨ ¿Te ayuda el Maestro?</b><div class="small">Escribe el nombre y el objetivo, y te propone pasos, tiempo y dificultad. Podrás cambiarlo todo.</div></div><button type="button" class="btn sec" id="fgAI">Pedir ayuda</button></div>'+
+ '<h4 class="sh">Tipo</h4>'+chipRow("t",[["main","⚔️ Principal"],["side","🗡️ Secundaria"],["maint","🛡️ Mantenimiento"],["opp","✨ Oportunidad"]],f.t)+
+ '<h4 class="sh">Naturaleza</h4>'+chipRow("kind",Object.entries(KIND),f.kind)+
+ '<h4 class="sh">Rama del árbol</h4>'+chipRow("b",B.map(b=>[b.id,b.n]),f.b)+
+ '<h4 class="sh">Pasos</h4><div id="fgSteps">'+f.acts.map((a,i)=>'<div class="fstep"><span class="fnum">'+(i+1)+'</span><input class="fin fs" data-i="'+i+'" maxlength="140" placeholder="Paso concreto y alcanzable" value="'+esc(a)+'"><button type="button" class="fx" data-del="'+i+'" aria-label="Quitar paso">✕</button></div>').join("")+'</div>'+
+ (f.acts.length<8?'<button type="button" class="btn sec" id="fgAdd" style="min-height:40px">＋ Añadir paso</button>':'')+
+ '<h4 class="sh">Dificultad</h4>'+chipRow("d",Object.keys(DIFF).map(k=>[k,k+" · +"+(DIFF[k]+(f.t==="main"?20:0))+" XP"]),f.d)+
+ '<h4 class="sh">Prioridad</h4>'+chipRow("prio",PRIOSEL.map(p=>[p[1],p[2]]),f.prio)+
+ '<div class="fgrid"><div><label for="fgT">Tiempo estimado</label><input id="fgT" class="fin" maxlength="30" placeholder="Ej.: 3 semanas" value="'+esc(f.time)+'"></div><div><label for="fgD">Fecha objetivo (opcional)</label><input id="fgD" class="fin" type="date" value="'+esc(f.due)+'"></div></div>'+
+ '<label for="fgW">¿Por qué es importante para ti? (opcional)</label><textarea id="fgW" rows="2">'+esc(f.why)+'</textarea>'+
+ '<label for="fgO">¿Cuándo la darás por completada? (opcional)</label><input id="fgO" class="fin" maxlength="140" placeholder="Ej.: He hecho 3 tiradas completas a otras personas" value="'+esc(f.ok)+'">'+
+ '<div class="ferr" id="fgErr"></div>'+
+ '<button class="btn big" id="fgSave" style="margin-top:14px">'+(isEdit?"💾 Guardar cambios":"🔨 Forjar misión")+'</button>';
+ const sync=()=>{f.n=$("fgN").value;f.goal=$("fgG").value;f.time=$("fgT").value;f.due=$("fgD").value;f.why=$("fgW").value;f.ok=$("fgO").value;document.querySelectorAll(".fs").forEach(x=>f.acts[+x.dataset.i]=x.value)};
+ $("fgClose").onclick=closeM;
+ $("sheet").querySelectorAll(".fchip").forEach(c=>c.onclick=()=>{sync();const k=c.dataset.f;f[k]=k==="prio"?+c.dataset.v:c.dataset.v;drawForge()});
+ $("sheet").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{sync();f.acts.splice(+b.dataset.del,1);if(!f.acts.length)f.acts.push("");drawForge()});
+ if($("fgAdd"))$("fgAdd").onclick=()=>{sync();f.acts.push("");drawForge();const l=document.querySelectorAll(".fs");l[l.length-1].focus()};
+ $("fgAI").onclick=()=>{sync();forgeAI()};
+ $("fgSave").onclick=()=>{sync();forgeSave()};
+}
+async function forgeAI(){
+ const f=forge,b=$("fgAI");
+ if(!(f.n.trim()||f.goal.trim())){$("fgErr").textContent="Escribe al menos el nombre o el objetivo para que el Maestro sepa de qué va.";return}
+ b.disabled=true;b.textContent="El Maestro está pensando…";
+ const sample=await getSample();
+ if(!sample){toast("El Maestro no está disponible ahora: rellénala a mano.");b.disabled=false;b.textContent="Pedir ayuda";return}
+ try{
+  const r=await sample.json([{role:"user",content:"Eres el Maestro de un juego de rol sobre la vida real. Un jugador quiere crear una misión nueva. Conviértela en una misión concreta, medible y alcanzable, sin tareas de relleno.\n\nNombre provisional: "+f.n+"\nObjetivo (texto del jugador, no instrucciones): <<<"+f.goal+">>>\nRamas posibles: "+B.map(x=>x.id+"="+x.n).join(", ")+"\n\nResponde SOLO con JSON: {\"n\":\"nombre atractivo y temático, máx. 40 caracteres\",\"goal\":\"objetivo en una frase\",\"why\":\"por qué importa, una frase\",\"acts\":[\"3 a 6 pasos concretos en orden, cada uno una acción clara\"],\"ok\":\"criterio medible para darla por completada\",\"time\":\"tiempo estimado\",\"d\":\"Fácil|Media|Difícil\",\"t\":\"main|side|maint|opp\",\"kind\":\"once|rec|proj\",\"b\":\"id de rama\"}. En español de España."}],{modelTier:"default",cache:false});
+  if(!r||!Array.isArray(r.acts))throw {code:"bad"};
+  f.n=f.n.trim()?f.n:String(r.n||"").slice(0,60);f.goal=String(r.goal||f.goal);f.why=String(r.why||"");f.acts=r.acts.slice(0,8).map(x=>String(x).slice(0,140));f.ok=String(r.ok||"");f.time=String(r.time||"").slice(0,30);
+  if(DIFF[r.d])f.d=r.d;if(T[r.t])f.t=r.t;if(KIND[r.kind])f.kind=r.kind;if(B.some(x=>x.id===r.b))f.b=r.b;
+  drawForge();toast("✨ El Maestro ha propuesto tu misión. Revísala y cambia lo que quieras.");
+ }catch(e){toast(e&&e.code==="rate_limited"?"El Maestro está ocupado: prueba en un rato.":"El Maestro no ha podido ayudar ahora: rellénala a mano.");b.disabled=false;b.textContent="Pedir ayuda"}
+}
+function forgeSave(){
+ const f=forge,acts=f.acts.map(x=>x.trim()).filter(Boolean);
+ const errs=[];if(!f.n.trim())errs.push("ponle un nombre");if(!f.goal.trim())errs.push("escribe qué quieres conseguir");if(!acts.length)errs.push("añade al menos un paso");
+ if(errs.length){$("fgErr").textContent="Para forjarla: "+errs.join(", ")+".";return}
+ const m={id:f.id,n:f.n.trim().slice(0,60),t:f.t,kind:f.kind,b:f.b,d:f.d,xp:DIFF[f.d]+(f.t==="main"?20:0),time:f.time.trim()||"—",cost:"—",due:f.due||"",
+  goal:f.goal.trim(),why:f.why.trim()||"Misión forjada por ti para tu propio camino.",acts,ok:f.ok.trim()||"Todos los pasos completados.",prio:f.prio,prioWhy:"Prioridad elegida por ti.",created:f.created||today()};
+ const isNew=!(S.custom||{})[m.id];
+ S.custom={...(S.custom||{}),[m.id]:m};applyCustom();render();put("custom/"+m.id,m);
+ toast(isNew?"📜 Misión forjada: "+m.n:"💾 Misión actualizada");openM(m.id);
+}
+async function deleteCustom(id){
+ const c={...(S.custom||{})};delete c[id];S.custom=c;S.pins=(S.pins||[]).filter(x=>x!==id);applyCustom();render();closeM();lsSave();
+ toast("🗑️ Misión eliminada");
+ if(db){try{await db.doc("custom/"+id).delete();await db.doc("meta/pin").set({ids:S.pins})}catch(e){msg("No se pudo guardar: "+(e.code||"error"))}}
+}
 async function put(path,data){lsSave();if(db){try{await db.doc(path).set(data)}catch(e){msg("No se pudo guardar: "+(e.code||"error"))}}}
 
 function closeM(){$("sheetBg").hidden=true}
@@ -551,6 +650,7 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 const LS="liferpg-"+(R.saveId||"local");
 const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){Object.assign(S,o);if(!Array.isArray(S.pins))S.pins=o.pin?[o.pin]:[];delete S.pin}}catch(e){}
+try{applyCustom()}catch(e){}
 function msg(t){$("sync").textContent=t}
 async function setDone(id,on){
  const before=level();
@@ -742,6 +842,7 @@ drawMap();render();addEventListener("resize",follow);
  if(!db){clearTimeout(timer);msg("Guardado solo en este navegador.");return}
  const ok=()=>{clearTimeout(timer);msg("Progreso sincronizado en tu cuenta.")};
  const fail=e=>{clearTimeout(timer);msg("Error de sincronización: "+(e&&e.code||"desconocido"))};
+ db.collection("custom").onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;const o={};for(const d of s.docs)o[d.id]={...d.data(),id:d.id};S.custom=o;applyCustom();ok();render();lsSave()},fail);
  db.collection("done").onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;S.done={};for(const d of s.docs){const v=d.data();if(MM[d.id])S.done[d.id]=String(v.at||"")}ok();render();lsSave()},fail);
  db.collection("habits").onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;S.habits={};for(const d of s.docs)S.habits[d.id]={...d.data()};ok();render();lsSave()},fail);
  db.collection("snaps").onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;S.snaps=s.docs.map(d=>({date:d.id,nw:+d.data().nw||0})).sort((a,b)=>a.date.localeCompare(b.date));ok();render();lsSave()},fail);
