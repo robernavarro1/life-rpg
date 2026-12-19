@@ -1,4 +1,5 @@
 'use client';
+import { PrefsPanel } from '../components/Prefs';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, rememberDevice, setRememberDevice } from '../lib/supabase';
@@ -146,6 +147,7 @@ export default function Home() {
             <p className="small">Tus partidas son privadas: solo tú puedes verlas.</p>
             <p className="small">Dispositivo: {rememberDevice() ? 'recordado (la sesión sigue abierta)' : 'no recordado (se cierra al salir)'}</p>
             <PasswordBox />
+            <PrefsPanel />
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={e => e.target.files[0] && importSave(e.target.files[0])} />
             <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
               <button className="btn sec" onClick={() => fileRef.current.click()}>📥 Importar partida</button>

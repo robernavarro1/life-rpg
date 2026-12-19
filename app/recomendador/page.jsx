@@ -123,7 +123,7 @@ function Wizard() {
     <main className="rWrap">
       <div className="top"><button className="btn sec" onClick={() => router.push('/')}>← Menú</button><span className="small">Resultado basado en tus respuestas{history.length ? ' y tus partidas' : ''}</span></div>
 
-      <section className="rHero" style={{ '--c': bm.tokens.xp, background: `radial-gradient(circle at 80% 0%,${bm.tokens.s2}55,transparent 60%),${bm.tokens.panel}`, color: bm.tokens.ink }}>
+      <section className="rHero" style={{ '--c': bm.tokens.xp, background: `linear-gradient(160deg,${bm.tokens.s1},${bm.tokens.panel} 55%)`, color: bm.tokens.ink }}>
         <div className="small" style={{ letterSpacing: 2, color: bm.tokens.mute }}>{focus ? 'SORPRESA INTELIGENTE' : 'TU RECOMENDACIÓN PERSONALIZADA'}</div>
         <div className="rHeroIn">
           <ModeArt id={bestId} size={140} />

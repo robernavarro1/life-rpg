@@ -37,7 +37,7 @@ export default function NewGame() {
             <div className="body">
               <h3 style={{ color: m.tokens.ink }}>{m.name}</h3>
               <p style={{ margin: 0, color: m.tokens.mute, fontSize: 15 }}>{m.tagline}</p>
-              <p style={{ margin: '10px 0 0', fontSize: 13, color: m.tokens.xp }}>Mundo: {m.world} · {m.bossWord}s: {m.bosses.length}</p>
+              <p style={{ margin: '10px 0 0', fontSize: 13, color: m.tokens.xp }}>Mundo: {m.world} · {({ 'Desafío': 'Desafíos', 'Guardián': 'Guardianes', 'Reto': 'Retos' })[m.bossWord] || m.bossWord}: {m.bosses.length}</p>
             </div>
           </button>
         ))}
