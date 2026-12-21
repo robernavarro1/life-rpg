@@ -585,7 +585,7 @@ async function grade(id){
   S.quiz[id]={text,score:sc,best:nb,pass:nb>=50,fb:String(r.feedback||""),missing:Array.isArray(r.missing)?r.missing.slice(0,4).map(String):[],mode:"maestro",at:today()};
   put("quiz/"+id,S.quiz[id]);render();openM(id,true);strike(id,pb,sc,nb);
  }catch(e){
-  if(e&&(e.code==="not_granted"||e.code==="unavailable"||e.code==="unsupported")){selfMode[id]=true;openM(id,true);toast("Autoevalúate con las ideas clave.")}
+  if(e&&(e.code==="not_granted"||e.code==="unavailable"||e.code==="unsupported")){selfMode[id]=true;openM(id,true);toast((e.message?e.message+" ":"")+"Mientras, autoevalúate con las ideas clave.")}
   else{toast(e&&e.code==="rate_limited"?"El Maestro está ocupado: prueba en un rato.":"No se pudo corregir ahora: inténtalo de nuevo.");openM(id,true)}
  }
 }
@@ -721,7 +721,7 @@ async function askMaestro(text){
   f.busy=false;
   if(r&&r.done&&r.mission){
    const m=r.mission;
-   const stages=(Array.isArray(m.stages)?m.stages:[]).slice(0,5).map(s=>({n:String(s.n||"Etapa").slice(0,50),acts:(Array.isArray(s.acts)?s.acts:[]).slice(0,5).map(a=>String(a).slice(0,140)).filter(Boolean)})).filter(s=>s.acts.length);
+   const rawSt=Array.isArray(m.stages)&&m.stages.length?m.stages:(Array.isArray(m.acts)?[{n:"Pasos",acts:m.acts}]:[]);const stages=rawSt.slice(0,5).map(s=>({n:String(s.n||"Etapa").slice(0,50),acts:(Array.isArray(s.acts)?s.acts:[]).slice(0,5).map(a=>String(a).slice(0,140)).filter(Boolean)})).filter(s=>s.acts.length);
    if(!stages.length)throw {code:"bad"};
    f.n=String(m.n||f.n||"Nueva misión").slice(0,60);f.goal=String(m.goal||"");f.why=String(m.why||"");f.ok=String(m.ok||"");f.time=String(m.time||"").slice(0,30);
    if(DIFF[m.d])f.d=m.d;if(T[m.t])f.t=m.t;if(KIND[m.kind])f.kind=m.kind;if(B.some(x=>x.id===m.b))f.b=m.b;
@@ -730,7 +730,7 @@ async function askMaestro(text){
    toast("🧙 Misión forjada por el Maestro: revísala");
   }else if(r&&r.q){f.chat.push({r:"m",t:String(r.q),opts:(Array.isArray(r.opts)?r.opts:[]).slice(0,4).map(o=>String(o).slice(0,60))})}
   else throw {code:"bad"};
- }catch(e){f.busy=false;f.chat.push({r:"m",t:e&&e.code==="rate_limited"?"Estoy un poco saturado. Inténtalo en un rato o usa «A mano».":"No he podido procesar eso. Prueba a contármelo de otra forma o usa «A mano»."})}
+ }catch(e){f.busy=false;const why=e&&e.message&&e.code!=="bad"?e.message:"";f.chat.push({r:"m",t:e&&e.code==="rate_limited"?(why||"Estoy un poco saturado.")+" Inténtalo en un rato o usa «A mano».":why?why+" Puedes volver a intentarlo o usar «A mano».":"No he sabido convertir eso en una misión. Cuéntamelo de otra forma o usa «A mano»."})}
  drawForge();
 }
 function forgeSave(){
