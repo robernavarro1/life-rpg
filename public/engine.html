@@ -272,6 +272,7 @@ textarea:focus-visible{outline:3px solid var(--xp);outline-offset:1px}
 .sugg .ft{flex:1;min-width:200px;display:grid;gap:2px}.sugg b{font-size:18px}
 @media(prefers-reduced-motion:reduce){.dots i{animation:none}}
 .lbl{font:600 14px var(--fd);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.q0q{font:600 20px/1.3 var(--fd);margin:0 0 6px}.q0cta{margin:14px 0;padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}.q0list{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}.q0list li{padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}#q0g,#q0k{width:100%;font:16px var(--fb);min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin-top:4px}
 </style>
 
 <header class="band top">
@@ -538,6 +539,7 @@ function openM(id,keep){
  '<p style="margin:12px 0 4px">'+esc(m.goal)+'</p><p class="small" style="margin:0">'+esc(pr[1])+'</p>'+
  '<h4 class="sh">Pasos · '+ds+'/'+ns+'</h4><div class="bar" style="height:8px;margin-bottom:8px"><i style="width:'+(100*ds/ns)+'%"></i></div>'+
  stepsHtml(m,sp,st);
+ if(id==="q0"&&st!=="done")h+='<div class="q0cta"><p style="margin:0 0 10px"><b>Son unas preguntas rápidas (2–3 minutos).</b> Con tus respuestas el juego crea tus primeras misiones.</p><button class="btn big" id="q0Start" style="width:100%">Empezar el cuestionario</button></div>';
  if(q){
   const pass=!!qs.pass;
   const bs=best(id),hp=qs.mode==="auto"&&pass?50:100-bs,gi=guardianOf(id),stn=stars(id);
@@ -560,6 +562,7 @@ function openM(id,keep){
   st==="lk"?'<button class="btn" disabled>Bloqueada</button>':'<button class="btn big" id="xDo" '+(ready(id)?"":"disabled")+'>'+(ready(id)?"⚔️ Completar misión · +"+m.xp+" XP":"Para completar: "+miss.join(" y "))+'</button>')+'</div>';
  $("sheet").innerHTML=h;$("sheetBg").hidden=false;$("sheet").scrollTop=sc;if(!keep)$("xClose").focus();
  $("xClose").onclick=closeM;
+ if($("q0Start"))$("q0Start").onclick=openQ0;
  if($("xEdit"))$("xEdit").onclick=()=>openForge(MM[id]);
  if($("xDel"))$("xDel").onclick=()=>{const b=$("xDel");if(b.dataset.c){deleteCustom(id)}else{b.dataset.c="1";b.textContent="⚠️ Pulsa otra vez para eliminar";$("xDelQ").textContent="No se puede deshacer."}};
  if($("xDo"))$("xDo").onclick=()=>{closeM();setDone(id,true)};
@@ -571,6 +574,84 @@ function openM(id,keep){
  if($("qSend"))$("qSend").onclick=()=>grade(id);
  if(selfMode[id]){const ks=[...$("sheet").querySelectorAll(".selfk")];ks.forEach(k=>k.onchange=()=>{$("selfOk").disabled=!ks.every(x=>x.checked)});
   $("selfOk").onclick=()=>{S.quiz[id]={...(S.quiz[id]||{}),pass:true,mode:"auto",fb:"Has confirmado que tu explicación cubre las ideas clave.",score:null,at:today()};selfMode[id]=false;put("quiz/"+id,S.quiz[id]);render();openM(id,true)}}
+}
+// ── Cuestionario de descubrimiento (misión "El primer espejo") ──
+const Q0SUG={yo:["Tener una rutina de mañana","Gestionar mejor el estrés","Conocerme mejor"],hab:["Aprender una habilidad nueva","Mejorar en mi trabajo","Dominar una herramienta"],pro:["Lanzar un proyecto propio","Terminar algo que tengo a medias","Conseguir mis primeros clientes"],sal:["Hacer ejercicio 3 veces por semana","Dormir 7–8 horas","Comer mejor entre semana"],rel:["Pasar más tiempo con mi familia","Conocer gente nueva","Cuidar más a mis amigos"],fin:["Ahorrar todos los meses","Saber en qué se va mi dinero","Crear un colchón para imprevistos"],apr:["Leer un libro al mes","Aprender un idioma","Terminar un curso"],exp:["Viajar a un sitio nuevo","Probar algo que nunca he hecho","Un plan especial al mes"]};
+const Q0TIME=[["15","15 min al día"],["30","30 min al día"],["60","1 hora o más"]];
+const Q0STOP=[["tiempo","Me falta tiempo"],["aburro","Me aburro o pierdo la motivación"],["grande","Me pongo metas demasiado grandes"],["progreso","No veo que avance"]];
+let q0=null;
+const Q0LS="liferpg-q0-"+(R.saveId||"local");
+function q0Save(){try{localStorage.setItem(Q0LS,JSON.stringify(q0))}catch(e){}}
+function openQ0(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(Q0LS)||"null")}catch(e){}
+ q0=saved&&saved.areas?saved:{step:0,areas:[],goals:{},time:"30",keep:"",stop:[]};
+ drawQ0();$("sheetBg").hidden=false;
+}
+function q0Steps(){return["areas",...q0.areas.map(a=>"goal:"+a),"time","keep","stop"]}
+function drawQ0(){
+ const steps=q0Steps(),k=steps[Math.min(q0.step,steps.length-1)],n=steps.length,i=Math.min(q0.step,n-1);
+ let body="";
+ if(k==="areas"){
+  body='<p class="q0q">¿Qué partes de tu vida quieres mejorar primero?</p><p class="small">Elige hasta 3. Podrás añadir más después.</p><div class="fchips">'+B.map(b=>'<button type="button" class="fchip'+(q0.areas.includes(b.id)?" on":"")+'" data-area="'+esc(b.id)+'" aria-pressed="'+q0.areas.includes(b.id)+'">'+esc(b.n)+'</button>').join("")+'</div>';
+ }else if(k.startsWith("goal:")){
+  const a=k.slice(5),bn=(B.find(b=>b.id===a)||{}).n||a,sug=Q0SUG[a]||[];
+  body='<p class="q0q">'+esc(bn)+': ¿qué quieres conseguir?</p><p class="small">Escríbelo con tus palabras o toca una idea para empezar.</p>'+(sug.length?'<div class="fchips">'+sug.map(s=>'<button type="button" class="fchip" data-sug="'+esc(s)+'">'+esc(s)+'</button>').join("")+'</div>':'')+
+  '<label for="q0g" class="small" style="display:block;margin-top:12px">Tu objetivo</label><input id="q0g" type="text" maxlength="90" value="'+esc(q0.goals[a]||"")+'" placeholder="Ej.: '+esc(sug[0]||"mi objetivo")+'">';
+ }else if(k==="time"){
+  body='<p class="q0q">¿Cuánto tiempo puedes dedicarle de verdad?</p><p class="small">Sé realista: es mejor poco cada día que mucho un día.</p><div class="fchips">'+Q0TIME.map(([v,l])=>'<button type="button" class="fchip'+(q0.time===v?" on":"")+'" data-time="'+v+'" aria-pressed="'+(q0.time===v)+'">'+l+'</button>').join("")+'</div>';
+ }else if(k==="keep"){
+  body='<p class="q0q">¿A qué no estás dispuesto a renunciar?</p><p class="small">Tu tiempo con alguien, tu descanso, un hobby… Tus misiones lo respetarán. Opcional.</p><label for="q0k" class="small" style="display:block;margin-top:8px">No renuncio a…</label><input id="q0k" type="text" maxlength="120" value="'+esc(q0.keep||"")+'" placeholder="Ej.: cenar con mi familia">';
+ }else{
+  body='<p class="q0q">¿Qué suele hacer que abandones?</p><p class="small">Elige las que te pasen. Ajustaremos las misiones para evitarlo.</p><div class="fchips">'+Q0STOP.map(([v,l])=>'<button type="button" class="fchip'+(q0.stop.includes(v)?" on":"")+'" data-stop="'+v+'" aria-pressed="'+q0.stop.includes(v)+'">'+l+'</button>').join("")+'</div>';
+ }
+ const canNext=k==="areas"?q0.areas.length>0:k.startsWith("goal:")?!!(q0.goals[k.slice(5)]||"").trim():true;
+ const last=i===n-1;
+ $("sheet").innerHTML='<div class="row" style="justify-content:space-between"><span class="small">El primer espejo · '+(i+1)+' de '+n+'</span><button class="btn sec" id="q0X">Cerrar</button></div>'+
+  '<h3 class="g" id="mTitle">Cuestionario de descubrimiento</h3><div class="bar" style="height:8px;margin:4px 0 18px"><i style="width:'+(100*(i+1)/n)+'%"></i></div>'+body+
+  '<p class="err" id="q0E" role="alert"></p><div class="row" style="margin-top:18px;justify-content:space-between">'+(i>0?'<button class="btn sec" id="q0B">← Atrás</button>':'<span></span>')+
+  '<button class="btn big" id="q0N" '+(canNext?"":"disabled")+'>'+(last?"Crear mis misiones":"Siguiente →")+'</button></div>';
+ $("q0X").onclick=()=>{q0Save();closeM()};
+ if($("q0B"))$("q0B").onclick=()=>{q0.step=i-1;q0Save();drawQ0()};
+ $("q0N").onclick=()=>{if(last)q0Finish();else{q0.step=i+1;q0Save();drawQ0()}};
+ const sh=$("sheet");
+ sh.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>{const a=b.dataset.area;if(q0.areas.includes(a))q0.areas=q0.areas.filter(x=>x!==a);else if(q0.areas.length<3)q0.areas=[...q0.areas,a];else{$("q0E").textContent="Máximo 3 para empezar: quita una antes.";return}q0Save();drawQ0()});
+ sh.querySelectorAll("[data-time]").forEach(b=>b.onclick=()=>{q0.time=b.dataset.time;q0Save();drawQ0()});
+ sh.querySelectorAll("[data-stop]").forEach(b=>b.onclick=()=>{const v=b.dataset.stop;q0.stop=q0.stop.includes(v)?q0.stop.filter(x=>x!==v):[...q0.stop,v];q0Save();drawQ0()});
+ if(k.startsWith("goal:")){const a=k.slice(5),inp=$("q0g");
+  inp.oninput=()=>{q0.goals[a]=inp.value;$("q0N").disabled=!inp.value.trim();q0Save()};
+  inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value.trim())$("q0N").click()};
+  sh.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{inp.value=b.dataset.sug;inp.oninput();inp.focus()});
+  setTimeout(()=>inp.focus(),30)}
+ if(k==="keep"){const inp=$("q0k");inp.oninput=()=>{q0.keep=inp.value;q0Save()}}
+ $("q0N").focus&&k!=="keep"&&!k.startsWith("goal:")&&setTimeout(()=>{const x=$("q0N");if(x&&!x.disabled)x.focus()},30);
+}
+function q0Mission(a,goal,ix){
+ const mins=+q0.time||30,small=q0.stop.includes("grande")||mins<=15,bored=q0.stop.includes("aburro"),noprog=q0.stop.includes("progreso");
+ const unit=small?"10 minutos":mins>=60?"45 minutos":mins+" minutos";
+ const acts=[
+  "Escribe cómo sabrás que lo has conseguido: una cifra, una fecha o un hecho concreto.",
+  "Dedica "+unit+" hoy al primer paso, por pequeño que sea.",
+  (bored?"Hazlo 3 días esta semana, cambiando el momento o el lugar para que no sea siempre igual.":"Repítelo 3 días esta semana a la misma hora."),
+  (noprog?"Apunta en el diario de esta misión qué has avanzado cada día.":"Cuenta en el diario qué ha funcionado y qué no."),
+ ];
+ const g=goal.trim().replace(/\.$/,"");
+ return{id:"q0m"+ix+Date.now().toString(36),n:g.length>40?g.slice(0,38)+"…":g,t:ix===0?"main":"side",kind:"proj",b:a,d:small?"Fácil":"Media",
+  xp:(small?DIFF["Fácil"]:DIFF["Media"])+(ix===0?20:0),time:unit+" al día",cost:"—",due:"",goal:g+".",
+  why:"Lo elegiste en tu cuestionario de descubrimiento"+(q0.keep.trim()?", sin renunciar a "+q0.keep.trim().replace(/\.$/,""):"")+".",
+  acts,stages:null,ok:"Has dedicado tiempo a «"+g+"» al menos 3 días esta semana.",prio:ix+1,prioWhy:ix===0?"Tu objetivo número uno.":"Uno de tus objetivos del cuestionario.",created:today()};
+}
+async function q0Finish(){
+ const ms=q0.areas.map((a,ix)=>q0Mission(a,q0.goals[a]||"",ix)).filter(m=>m.goal.length>1);
+ if(!ms.length){$("q0E").textContent="Escribe al menos un objetivo.";return}
+ for(const m of ms){S.custom={...(S.custom||{}),[m.id]:m};await put("custom/"+m.id,m)}
+ applyCustom();
+ put("meta/discovery",{areas:q0.areas,goals:q0.goals,time:q0.time,keep:q0.keep,stop:q0.stop,at:today()});
+ if(MM.q0){const s={};MM.q0.acts.forEach((_,i)=>s[i]=true);S.steps.q0=s;await put("steps/q0",s);if(!isDone("q0"))await setDone("q0",true)}
+ S.pins=[ms[0].id];put("meta/pin",{ids:S.pins});
+ try{localStorage.removeItem(Q0LS)}catch(e){}
+ render();
+ $("sheet").innerHTML='<div class="row" style="justify-content:flex-end"><button class="btn sec" id="q0X">Cerrar</button></div><h3 class="g" id="mTitle">Tus primeras misiones</h3><p>Con tus respuestas hemos creado '+ms.length+' misi'+(ms.length>1?"ones":"ón")+'. La primera ya está fijada para que empieces hoy.</p><ul class="q0list">'+ms.map(m=>'<li><b>'+esc(m.n)+'</b><br><span class="small">'+esc(m.time)+' · +'+m.xp+' XP</span></li>').join("")+'</ul><p class="small">Puedes editarlas o forjar más cuando quieras desde la pestaña de misiones.</p><button class="btn big" id="q0Go" style="width:100%;margin-top:12px">Empezar con «'+esc(ms[0].n)+'»</button>';
+ $("q0X").onclick=closeM;$("q0Go").onclick=()=>openM(ms[0].id);$("q0Go").focus();
 }
 async function grade(id){
  const q=QUIZ[id],text=$("qa").value.trim(),b=$("qSend");
@@ -1043,6 +1124,7 @@ show(location.hash.slice(1));
 $("avMini").onclick=openAvatar;$("avOpen").onclick=openAvatar;$("avBg").onclick=e=>{if(e.target.id==="avBg")closeAvatar()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("avBg").hidden)closeAvatar()});
 $("pName").textContent=(C.player&&C.player.name)||"Jugador";$("pCls").textContent=(C.player&&C.player.cls)||"";$("worldT").textContent=C.world||"Mundo 1";
 drawMap();render();addEventListener("resize",follow);
+setTimeout(()=>{if(MM.q0&&!isDone("q0")&&!Object.keys(S.custom||{}).length&&$("sheetBg").hidden){let seen=false;try{seen=sessionStorage.getItem("q0auto-"+(R.saveId||""))}catch(e){}if(!seen){try{sessionStorage.setItem("q0auto-"+(R.saveId||""),"1")}catch(e){}openQ0()}}},1400);
 paintHero();$("heroG").addEventListener("click",e=>{e.stopPropagation();openAvatar()});$("heroG").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openAvatar()}});
 
 (async()=>{
