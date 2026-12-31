@@ -139,6 +139,17 @@ create table if not exists public.app_config (
   keys_ok boolean not null default false  -- ponlo a true solo cuando las claves de Stripe estén en Vercel
 );
 alter table public.app_config add column if not exists keys_ok boolean not null default false;
+alter table public.app_config drop constraint if exists app_config_trial_days_pos;
+alter table public.app_config add constraint app_config_trial_days_pos check (trial_days > 0) not valid;
+-- Al activar el cobro, la prueba de los jugadores que ya existían empieza a contar desde ese momento.
+create or replace function public.app_config_billing_start() returns trigger language plpgsql as $$
+begin
+  if new.billing_on and new.billing_start is null then new.billing_start := now(); end if;
+  return new;
+end $$;
+drop trigger if exists app_config_billing_start on public.app_config;
+create trigger app_config_billing_start before insert or update on public.app_config
+  for each row execute function public.app_config_billing_start();
 insert into public.app_config (id) values (1) on conflict do nothing;
 alter table public.app_config enable row level security;
 drop policy if exists "config_read" on public.app_config;

@@ -21,7 +21,7 @@ export async function POST(req) {
     if (!customerId) {
       const found = await stripe.customers.list({ email: user.email, limit: 10 });
       customerId = found.data.find(c => c.metadata?.user_id === user.id)?.id;
-      if (!customerId) customerId = (await stripe.customers.create({ email: user.email, metadata: { user_id: user.id } })).id;
+      if (!customerId) customerId = (await stripe.customers.create({ email: user.email, metadata: { user_id: user.id } }, { idempotencyKey: 'cust-' + user.id })).id;
     }
     const existing = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 10 });
     if (existing.data.some(s => OPEN.includes(s.status))) return Response.json({ message: 'Ya tienes una suscripción activa o en proceso. Si acabas de pagar, espera unos segundos y recarga.', portal: !!sub?.stripe_customer_id }, { status: 409 });

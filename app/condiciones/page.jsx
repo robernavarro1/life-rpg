@@ -54,7 +54,7 @@ export default async function Condiciones() {
         <blockquote className="small">A la atención de {SELLER}{ADDRESS ? `, ${ADDRESS}` : ''}, {EMAIL}: por la presente le comunico que desisto de mi contrato de suscripción a Life RPG, contratado el día ___. Nombre del consumidor: ___. Email de la cuenta: ___. Fecha: ___.</blockquote>
 
         <h2>Pagos fallidos</h2>
-        <p>Si un cobro falla, recibirás un aviso por email y tendrás unos días para actualizar la tarjeta. Si no se resuelve, se pausa el acceso de pago, pero no borramos tus partidas: puedes verlas, descargarlas o borrarlas cuando quieras.</p>
+        <p>Si un cobro falla, recibirás un aviso por email y tendrás unos días para actualizar la tarjeta. Si no se resuelve, se pausa el acceso de pago, pero no borramos tus partidas: puedes descargarlas o borrarlas cuando quieras.</p>
       </>}
 
       <h2>Tus datos</h2>

@@ -29,7 +29,7 @@ export async function POST(req) {
   // reserve_maestro en Supabase, se usa la antigua bump_maestro (solo cupo personal).
   const reserve = async () => {
     const r = await sb.rpc('reserve_maestro');
-    if (r.error && (r.error.code === 'PGRST202' || /reserve_maestro/.test(r.error.message || ''))) return sb.rpc('bump_maestro');
+    if (r.error?.code === 'PGRST202') return sb.rpc('bump_maestro');
     return r;
   };
   const { data: used, error: be } = await reserve();
