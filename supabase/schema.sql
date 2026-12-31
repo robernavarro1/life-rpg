@@ -83,26 +83,32 @@ end $$;
 revoke all on function public.patch_save(uuid, jsonb, text[]) from public, anon;
 grant execute on function public.patch_save(uuid, jsonb, text[]) to authenticated;
 
--- Tope global diario del Maestro: se reserva junto al cupo personal en una sola función,
--- y no hay ninguna función pública que permita sumar al contador global por separado.
+-- Cupo del Maestro: personal (25/día) y global (500/día), fijados aquí dentro; quien llama no puede cambiarlos.
+-- Cada contador solo sube si está por debajo de su límite, en una sola sentencia (sin carreras).
 create table if not exists public.maestro_global (day date primary key default current_date, n int not null default 0);
 alter table public.maestro_global enable row level security;
 drop function if exists public.bump_maestro_global();
-create or replace function public.reserve_maestro(p_global_limit int) returns int
+drop function if exists public.reserve_maestro(int);
+create or replace function public.reserve_maestro() returns int
 language plpgsql security definer set search_path = public as $$
 declare mine int; total int;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
-  select n into total from maestro_global where day = current_date;
-  if coalesce(total, 0) >= greatest(p_global_limit, 1) then raise exception 'global_limit'; end if;
-  insert into maestro_usage(user_id, day, n) values (auth.uid(), current_date, 1)
-  on conflict (user_id, day) do update set n = maestro_usage.n + 1 returning n into mine;
   insert into maestro_global(day, n) values (current_date, 1)
-  on conflict (day) do update set n = maestro_global.n + 1;
+  on conflict (day) do update set n = maestro_global.n + 1 where maestro_global.n < 500
+  returning n into total;
+  if total is null then raise exception 'global_limit'; end if;
+  insert into maestro_usage(user_id, day, n) values (auth.uid(), current_date, 1)
+  on conflict (user_id, day) do update set n = maestro_usage.n + 1 where maestro_usage.n < 25
+  returning n into mine;
+  if mine is null then
+    update maestro_global set n = n - 1 where day = current_date;
+    raise exception 'user_limit';
+  end if;
   return mine;
 end $$;
-revoke all on function public.reserve_maestro(int) from public;
-grant execute on function public.reserve_maestro(int) to authenticated;
+revoke all on function public.reserve_maestro() from public;
+grant execute on function public.reserve_maestro() to authenticated;
 
 -- Límites de tamaño para que nadie llene la base de datos.
 alter table public.saves drop constraint if exists saves_docs_size;
@@ -126,3 +132,39 @@ alter table public.subscriptions enable row level security;
 drop policy if exists "subs_read_own" on public.subscriptions;
 create policy "subs_read_own" on public.subscriptions for select to authenticated using (user_id = auth.uid());
 grant select on public.subscriptions to authenticated;
+
+-- Configuración del cobro (una sola fila). Mientras billing_on sea false, todo es gratis.
+create table if not exists public.app_config (
+  id int primary key default 1 check (id = 1),
+  billing_on boolean not null default false,
+  trial_days int not null default 14,
+  billing_start timestamptz
+);
+insert into public.app_config (id) values (1) on conflict do nothing;
+alter table public.app_config enable row level security;
+drop policy if exists "config_read" on public.app_config;
+create policy "config_read" on public.app_config for select to authenticated using (true);
+grant select on public.app_config to authenticated;
+
+-- ¿Puede este jugador guardar? Siempre puede leer (para descargar o borrar sus partidas).
+create or replace function public.can_play() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((
+    select not c.billing_on
+        or exists (select 1 from subscriptions s where s.user_id = auth.uid() and s.status in ('active','trialing','past_due'))
+        or now() < greatest(u.created_at, coalesce(c.billing_start, u.created_at)) + make_interval(days => c.trial_days)
+    from app_config c, auth.users u where c.id = 1 and u.id = auth.uid()
+  ), true);
+$$;
+revoke all on function public.can_play() from public;
+grant execute on function public.can_play() to authenticated;
+
+drop policy if exists "saves_own" on public.saves;
+drop policy if exists "saves_read_own" on public.saves;
+drop policy if exists "saves_delete_own" on public.saves;
+drop policy if exists "saves_write_own" on public.saves;
+drop policy if exists "saves_update_own" on public.saves;
+create policy "saves_read_own" on public.saves for select using (user_id = auth.uid());
+create policy "saves_delete_own" on public.saves for delete using (user_id = auth.uid());
+create policy "saves_write_own" on public.saves for insert with check (user_id = auth.uid() and public.can_play());
+create policy "saves_update_own" on public.saves for update using (user_id = auth.uid()) with check (user_id = auth.uid() and public.can_play());

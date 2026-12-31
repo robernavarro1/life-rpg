@@ -243,6 +243,7 @@ export default function Home() {
               {!wipe ? <button className="btn sec" onClick={() => setWipe(true)}>Borrar todas mis partidas</button> : (
                 <div className="delConfirm" role="alertdialog" aria-labelledby="wipeT">
                   <b id="wipeT">¿Borrar todas tus partidas?</b>
+                  {acc?.sub && !['canceled', 'incomplete_expired'].includes(acc.sub.status) && <div className="err">Tienes una suscripción: borrar tus partidas no la cancela. Cancélala antes desde «Gestionar o cancelar suscripción».</div>}
                   <div className="small">Se eliminan para siempre y se cierra la sesión. Descarga antes una copia si la quieres. Para borrar también tu email, escríbenos (lo explicamos en <a href="/privacidad">Privacidad</a>).</div>
                   <div className="row2"><button className="btn danger" onClick={deleteAll}>Sí, borrar todo</button><button className="btn sec" onClick={() => setWipe(false)}>Cancelar</button></div>
                 </div>

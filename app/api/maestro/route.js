@@ -1,7 +1,7 @@
 // El Maestro: corrige pruebas y (en próximas fases) diseña misiones.
 // La clave de la API de Claude vive solo aquí, en el servidor.
 import { createClient } from '@supabase/supabase-js';
-import { access } from '../../../lib/plan';
+import { access, billingConfig } from '../../../lib/plan';
 
 export const runtime = 'nodejs';
 
@@ -16,7 +16,7 @@ export async function POST(req) {
 
   // Con los pagos activados, la prueba caducada no da acceso al Maestro.
   const { data: subRow } = await sb.from('subscriptions').select('status').eq('user_id', u.user.id).maybeSingle().then(r => r, () => ({ data: null }));
-  if (access(u.user, subRow).state === 'expired') return Response.json({ code: 'not_granted', message: 'Tu prueba gratis ha terminado. Suscríbete desde el menú para seguir usando el Maestro.' }, { status: 402 });
+  if (access(u.user, subRow, await billingConfig(sb)).state === 'expired') return Response.json({ code: 'not_granted', message: 'Tu prueba gratis ha terminado. Suscríbete desde el menú para seguir usando el Maestro.' }, { status: 402 });
 
   const RESTING = 'El Maestro está descansando ahora mismo. Puedes seguir jugando: usa «A mano» para forjar misiones y la autoevaluación en las pruebas.';
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ code: 'unavailable', message: RESTING }, { status: 503 });
@@ -28,11 +28,12 @@ export async function POST(req) {
   // Reserva el cupo personal y el global en una sola función atómica. Si aún no existe
   // reserve_maestro en Supabase, se usa la antigua bump_maestro (solo cupo personal).
   const reserve = async () => {
-    const r = await sb.rpc('reserve_maestro', { p_global_limit: +(process.env.MAESTRO_GLOBAL_LIMIT || 500) });
+    const r = await sb.rpc('reserve_maestro');
     if (r.error && (r.error.code === 'PGRST202' || /reserve_maestro/.test(r.error.message || ''))) return sb.rpc('bump_maestro');
     return r;
   };
   const { data: used, error: be } = await reserve();
+  if (be && /user_limit/.test(be.message || '')) return Response.json({ code: 'rate_limited', message: 'Has usado al Maestro muchas veces hoy. Vuelve mañana o usa «A mano».' }, { status: 429 });
   if (be && /global_limit/.test(be.message || '')) return Response.json({ code: 'rate_limited', message: 'El Maestro ha atendido a muchos jugadores hoy. Vuelve mañana o usa «A mano».' }, { status: 429 });
   if (be) return Response.json({ code: 'unavailable', message: RESTING }, { status: 503 });
   if (used > limit) return Response.json({ code: 'rate_limited', message: 'Has usado al Maestro muchas veces hoy. Vuelve mañana o usa «A mano».' }, { status: 429 });
