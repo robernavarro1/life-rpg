@@ -46,3 +46,24 @@ grant execute on function public.bump_maestro() to authenticated;
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.saves to authenticated;
 grant select on public.maestro_usage to authenticated;
+
+-- Eventos de uso (retención). Cada jugador solo puede añadir los suyos; nadie los lee desde la web.
+create table if not exists public.events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) <= 40),
+  props jsonb not null default '{}',
+  at timestamptz not null default now()
+);
+alter table public.events enable row level security;
+drop policy if exists "events_insert_own" on public.events;
+create policy "events_insert_own" on public.events for insert to authenticated with check (user_id = auth.uid());
+create index if not exists events_user_at_idx on public.events(user_id, at);
+grant insert on public.events to authenticated;
+
+-- Consultas útiles (ejecútalas en el SQL Editor):
+-- Jugadores activos por día:   select date(at) d, count(distinct user_id) from events where name='visit' group by 1 order by 1 desc;
+-- Retención a 7 días: de los que entraron por primera vez hace 7–14 días, cuántos volvieron después del día 1:
+-- with f as (select user_id, min(at) first from events group by 1)
+-- select count(*) filter (where exists (select 1 from events e where e.user_id=f.user_id and e.at > f.first + interval '1 day')) * 100.0 / nullif(count(*),0) as pct
+-- from f where first between now() - interval '14 days' and now() - interval '7 days';

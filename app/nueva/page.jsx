@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { useSession } from '../../lib/useSession';
 import { MODE_LIST } from '../../lib/modes';
 import { starterContent } from '../../lib/starter';
+import { track } from '../../lib/track';
 
 export default function NewGame() {
   const session = useSession();
@@ -21,6 +22,7 @@ export default function NewGame() {
       .insert({ title: 'Partida de ' + name.trim(), mode, content: starterContent(mode, name.trim()), docs: {} })
       .select('id').single();
     if (error) { setErr('No se pudo crear la partida.'); setBusy(false); return; }
+    track('save_created', { mode });
     router.push('/partida/' + data.id);
   }
   if (session === null) { if (typeof window !== 'undefined') router.replace('/'); return null; }
@@ -48,7 +50,7 @@ export default function NewGame() {
         <button className="btn" style={{ marginTop: 14, width: '100%' }} disabled={!mode || !name.trim() || busy} onClick={create}>
           {busy ? 'Creando mundo…' : 'Empezar la aventura'}
         </button>
-        {err && <div className="err">{err}</div>}
+        {err && <div className="err" role="alert">{err}</div>}
         <p className="small" style={{ marginBottom: 0 }}>Tu primera misión será el cuestionario de descubrimiento: de ahí saldrán tus objetivos y misiones.</p>
       </div>
     </main>

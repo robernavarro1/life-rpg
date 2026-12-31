@@ -1,0 +1,34 @@
+import Icon from './Icon';
+
+// Presentación para quien llega sin sesión: qué es, cómo funciona y qué modos hay.
+// Sin hooks: se renderiza también en el HTML del servidor.
+const STEPS = [
+  ['compass', 'Cuéntale quién eres', 'Un cuestionario corto sobre tus objetivos, tu tiempo y lo que no quieres sacrificar.'],
+  ['list', 'Recibe tus misiones', 'Tus objetivos se convierten en misiones con pasos concretos, prioridades y jefes que derrotar.'],
+  ['bolt', 'Sube de nivel en la vida real', 'Cada paso que das suma experiencia, mantiene tu racha y avanza tu personaje por el mapa.'],
+];
+const MODES = [
+  ['exito', 'Mentalidad de Éxito', 'Carrera, dinero y proyectos'],
+  ['nirvana', 'Camino al Nirvana', 'Calma, hábitos y bienestar'],
+  ['social', 'Social & Creative', 'Gente, creatividad y experiencias'],
+];
+
+export default function Landing() {
+  return (
+    <section className="landing" aria-labelledby="lp-h">
+      <h2 id="lp-h" className="lpH g">Convierte tus objetivos en un juego que sí terminas</h2>
+      <p className="lpSub">Life RPG transforma lo que quieres conseguir en misiones diarias, con niveles, jefes y rachas. Gratis mientras está en fase de pruebas.</p>
+      <a className="btn lpCta" href="#entrar">Empezar gratis</a>
+      <ol className="lpSteps">
+        {STEPS.map(([ic, t, d], i) => (
+          <li key={t}><span className="lpIc"><Icon name={ic} size={22} /></span><span style={{ minWidth: 0 }}><b>{i + 1}. {t}</b><span className="small" style={{ display: 'block' }}>{d}</span></span></li>
+        ))}
+      </ol>
+      <div className="lpModes" aria-label="Modos de juego">
+        {MODES.map(([id, n, d]) => (
+          <div key={id} className="lpMode"><Icon name={id} size={22} /><span style={{ minWidth: 0 }}><b>{n}</b><span className="small" style={{ display: 'block' }}>{d}</span></span></div>
+        ))}
+      </div>
+    </section>
+  );
+}

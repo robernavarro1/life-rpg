@@ -7,6 +7,7 @@ import { MODES, modeCss, blendOf } from '../../../lib/modes';
 import { PREFS_SCRIPT } from '../../../lib/prefs';
 import { StylePicker } from '../../../components/Prefs';
 import { createBridge } from '../../../lib/bridge';
+import Icon from '../../../components/Icon';
 
 export default function Play() {
   const { id } = useParams();
@@ -40,19 +41,21 @@ export default function Play() {
         + '<style>body{margin:0}</style></head><body>' + engine + '<style>' + modeCss(mode, blendOf(save)) + '</style></body></html>';
     });
     const flush = () => bridge.flush();
+    const warn = e => { if (bridge.isDirty()) { bridge.flush(); e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('pagehide', flush);
-    return () => { window.removeEventListener('pagehide', flush); bridge.flush(); };
+    window.addEventListener('beforeunload', warn);
+    return () => { window.removeEventListener('pagehide', flush); window.removeEventListener('beforeunload', warn); bridge.flush(); };
   }, [save]);
 
-  if (err) return <main className="wrap"><p>{err}</p><button className="btn sec" onClick={() => router.push('/')}>← Menú</button></main>;
+  if (err) return <main className="wrap" style={{ paddingTop: 48 }}><h1 className="g" style={{ fontSize: 28 }}>No encontramos esa partida</h1><p className="small">Puede que se haya eliminado o que pertenezca a otra cuenta.</p><button className="btn" onClick={() => router.push('/')}>Volver al menú</button></main>;
   const mode = save ? MODES[save.mode] : null;
   return (
     <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px max(3vw,12px)', paddingTop: 'max(8px,env(safe-area-inset-top))', background: 'var(--panel)', color: 'var(--ink)', borderBottom: '1px solid var(--line)' }}>
         <button className="btn sec" style={{ minHeight: 40, padding: '0 14px' }} onClick={() => { bridgeRef.current?.flush(); router.push('/'); }}>☰ Menú</button>
-        <span className="g" style={{ flex: 1 }}>{mode?.icon}{save && blendOf(save) ? ' ' + MODES[blendOf(save)].icon : ''} {save?.title || 'Cargando…'}</span>
+        <span className="g" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>{save && <Icon name={save.mode} />}{save && blendOf(save) ? <Icon name={blendOf(save)} /> : null}<span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{save?.title || 'Cargando…'}</span></span>
         <StylePicker frame={frame} />
-        <span className="small">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin guardar' : ''}</span>
+        <span className="small" role="status" aria-live="polite">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin guardar · reintentando' : ''}</span>
       </div>
       <iframe ref={frame} title="Partida" style={{ flex: 1, border: 0, width: '100%' }} />
     </div>

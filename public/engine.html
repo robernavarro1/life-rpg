@@ -397,7 +397,7 @@ const R=window.__RPG__||{};const C=R.content||{};
 const B=C.B;
 const T={main:"Principal",side:"Secundaria",maint:"Mantenimiento",opp:"Oportunidad"};
 const M=C.M;
-const LV=C.LV;
+const LV=C.LV;const LVX=LV.map(l=>Array.isArray(l.gate)&&l.gate.includes("x"));
 const STATS=C.STATS;
 const STR=C.STR;
 const WEAK=C.WEAK;
@@ -445,14 +445,14 @@ function renderHero(){
  renderMap();
 }
 function renderPersonaje(){
- $("stats").innerHTML=STATS.map((st,i)=>{const[v,b]=statVal(i);return '<div class="stat"><span>'+st[0]+'</span><div class="bar"><i style="width:'+v*10+'%"></i></div><b class="g">'+(Math.round(v*10)/10)+'</b></div><div class="small" style="margin:-4px 0 6px">Sube con: '+st[2]+(b?' · <span style="color:var(--xp)">+'+(Math.round(b*10)/10)+' ganado</span>':'')+'</div>'}).join("");
- $("str").innerHTML=STR.map(s=>'<span class="tag">'+s+'</span>').join("");
- $("weak").innerHTML=WEAK.map(s=>'<span class="tag w">'+s+'</span>').join("");
+ $("stats").innerHTML=STATS.map((st,i)=>{const[v,b]=statVal(i);return '<div class="stat"><span>'+esc(st[0])+'</span><div class="bar"><i style="width:'+v*10+'%"></i></div><b class="g">'+(Math.round(v*10)/10)+'</b></div><div class="small" style="margin:-4px 0 6px">Sube con: '+esc(st[2])+(b?' · <span style="color:var(--xp)">+'+(Math.round(b*10)/10)+' ganado</span>':'')+'</div>'}).join("");
+ $("str").innerHTML=STR.map(s=>'<span class="tag">'+esc(s)+'</span>').join("");
+ $("weak").innerHTML=WEAK.map(s=>'<span class="tag w">'+esc(s)+'</span>').join("");
  const l=level();
- $("levels").innerHTML=LV.map((v,i)=>'<div class="rung" style="'+(i===l?"outline:2px solid var(--xp)":"")+'"><b>Nivel '+i+' · '+v.n+'</b><span class="small">'+(i<=l?"✓ alcanzado":v.gate.includes("x")?"bloqueado":"pendiente")+'</span><span class="small" style="grid-column:1/-1">'+esc(v.d||"Punto de partida: patrimonio negativo")+'</span></div>').join("");
+ $("levels").innerHTML=LV.map((v,i)=>'<div class="rung" style="'+(i===l?"outline:2px solid var(--xp)":"")+'"><b>Nivel '+i+' · '+esc(v.n)+'</b><span class="small">'+(i<=l?"✓ alcanzado":v.gate.includes("x")?"bloqueado":"pendiente")+'</span><span class="small" style="grid-column:1/-1">'+esc(v.d||"Punto de partida")+'</span></div>').join("");
 }
 function renderTree(){
- $("tree").innerHTML=B.map(b=>'<div class="branch"><h3>'+b.n+'</h3>'+M.filter(m=>m.b===b.id).map(m=>'<button class="node '+status(m)+'" data-m="'+m.id+'"><span class="n">'+esc(m.n)+'</span><span class="k">'+T[m.t]+' · '+m.xp+' XP'+(status(m)==="lk"?" · requiere "+m.req.map(r=>MM[r].n).join(", "):"")+'</span></button>').join("")+'</div>').join("");
+ $("tree").innerHTML=B.map(b=>'<div class="branch"><h3>'+esc(b.n)+'</h3>'+M.filter(m=>m.b===b.id).map(m=>'<button class="node '+status(m)+'" data-m="'+esc(m.id)+'"><span class="n">'+esc(m.n)+'</span><span class="k">'+T[m.t]+' · '+m.xp+' XP'+(status(m)==="lk"?" · requiere "+m.req.map(r=>esc(MM[r].n)).join(", "):"")+'</span></button>').join("")+'</div>').join("");
 }
 let qf="av";
 function renderQuests(){
@@ -460,8 +460,8 @@ function renderQuests(){
  let h='<button class="forgeBtn" id="forgeBtn"><span class="fi">📜</span><span class="ft"><b class="g">Forjar nueva misión</b><span class="small">¿Te ha surgido algo? Un objetivo, un proyecto o un reto nuevo: conviértelo en misión.</span></span><span class="plus" aria-hidden="true">＋</span></button>'+suggHtml()+'<div class="qhead"><div class="chips">'+[["av","Pendientes"],["all","Todas"],["done","Completadas"]].map(c=>'<button class="chip" data-qf="'+c[0]+'" aria-pressed="'+(qf===c[0])+'">'+c[1]+'</button>').join("")+'</div>'+focusDots()+'</div><p class="small" style="margin:-4px 0 18px">Puedes fijar hasta 2 principales, 1 principal y 2 secundarias, o 3 secundarias. Principal = 2 de foco, secundaria = 1.</p>';
  h+=Object.keys(T).map(t=>{const ms=M.filter(m=>m.t===t&&keep(m)).sort((a,b)=>(o[status(a)]-o[status(b)])||prioOf(a.id)-prioOf(b.id));if(!ms.length)return "";
   return '<div class="qgroup"><h3 class="g">'+(t==="main"?"⚔️ Principales":t==="side"?"🗡️ Secundarias":t==="maint"?"🛡️ Mantenimiento":"✨ Oportunidades")+' <span class="small">'+ms.length+'</span></h3>'+ms.map(m=>{const p=prioOf(m.id),pl=PL(p),st=status(m),ns=m.acts.length,ds=stepsDone(m.id),pn=isPinned(m.id);
-  return '<div class="q '+st+(pn?" pinned":"")+'" data-m="'+m.id+'" role="button" tabindex="0"><span class="rk pr-'+pl[1]+'">#'+p+'</span><div><div class="t">'+(pn?"📌 ":"")+esc(m.n)+(QUIZ[m.id]?' <span title="Prueba de sabiduría">🧠'+(stars(m.id)?' <span class="stars">'+starStr(stars(m.id))+'</span>':'')+'</span>':'')+'</div><div class="small">'+(m.custom?'<span class="mine">✍️ Forjada por ti</span> · ':'')+pl[0]+' · '+(m.kind&&KIND[m.kind]?KIND[m.kind]+' · ':'')+(st==="lk"?"Bloqueada":st==="done"?"Completada":ds+"/"+ns+" pasos")+'</div></div>'+
-  (st==="av"?'<button class="pinS'+(pn?" on":"")+'" data-pin="'+m.id+'" aria-label="'+(pn?"Desfijar":"Fijar")+'">'+(pn?"📌 Fijada":"Fijar")+'</button>':'<span class="xp">+'+m.xp+'</span>')+'</div>'}).join("")+'</div>'}).join("");
+  return '<div class="q '+st+(pn?" pinned":"")+'" data-m="'+esc(m.id)+'" role="button" tabindex="0"><span class="rk pr-'+pl[1]+'">#'+p+'</span><div><div class="t">'+(pn?"📌 ":"")+esc(m.n)+(QUIZ[m.id]?' <span title="Prueba de sabiduría">🧠'+(stars(m.id)?' <span class="stars">'+starStr(stars(m.id))+'</span>':'')+'</span>':'')+'</div><div class="small">'+(m.custom?'<span class="mine">✍️ Forjada por ti</span> · ':'')+pl[0]+' · '+(m.kind&&KIND[m.kind]?KIND[m.kind]+' · ':'')+(st==="lk"?"Bloqueada":st==="done"?"Completada":ds+"/"+ns+" pasos")+'</div></div>'+
+  (st==="av"?'<button class="pinS'+(pn?" on":"")+'" data-pin="'+esc(m.id)+'" aria-label="'+(pn?"Desfijar":"Fijar")+'">'+(pn?"📌 Fijada":"Fijar")+'</button>':'<span class="xp">+'+m.xp+'</span>')+'</div>'}).join("")+'</div>'}).join("");
  $("quests").innerHTML=h;$("forgeBtn").onclick=()=>openForge();
  $("quests").querySelectorAll("[data-sa]").forEach(b=>b.onclick=()=>{const sg=(S.sugg||{})[b.dataset.sa];if(!sg)return;openForge(null,{n:sg.n,goal:sg.goal,why:sg.why,t:sg.t,kind:sg.kind,acts:sg.acts,fromSugg:sg.id})});
  $("quests").querySelectorAll("[data-sd]").forEach(b=>b.onclick=()=>{dropSugg(b.dataset.sd);render();toast("Oportunidad descartada")});
@@ -492,17 +492,17 @@ function renderFin(){
  $("debtBar").style.width=pct+"%";$("debtTxt").textContent=d>0?"Quedan "+eur(d)+" (≈"+Math.round(pct)+" % liquidado)":"Deuda liquidada";
  const sn=S.snaps.slice(-20),mx=Math.max(1,...sn.map(s=>Math.abs(s.nw)));
  $("hist").innerHTML=sn.length?sn.map(s=>'<div class="'+(s.nw<0?"n":"")+'" style="height:'+Math.max(6,100*Math.abs(s.nw)/mx)+'%" title="'+esc(s.date)+': '+esc(eur(s.nw))+'"></div>').join(""):'<span class="small">El primer guardado crea el primer punto.</span>';
- $("freedom").innerHTML=FREE.map(r=>'<div class="rung"><b>'+r[0]+'</b><b class="g" style="color:var(--xp)">'+r[2]+'</b><span class="small" style="grid-column:1/-1">'+r[1]+'</span></div>').join("");
+ $("freedom").innerHTML=FREE.map(r=>'<div class="rung"><b>'+esc(r[0])+'</b><b class="g" style="color:var(--xp)">'+esc(r[2])+'</b><span class="small" style="grid-column:1/-1">'+esc(r[1])+'</span></div>').join("");
 }
 function renderHab(){
  const t=today(),h=S.habits[t]||{};
  $("habDate").textContent="Hoy, "+new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})+" · racha actual: "+streak()+" días";
- $("habits").innerHTML=HAB.map(x=>'<button class="hb '+(h[x[0]]?"on":"")+'" data-h="'+x[0]+'" aria-pressed="'+!!h[x[0]]+'"><span class="c">'+(h[x[0]]?"✓":"")+'</span><span>'+x[1]+'</span></button>').join("");
+ $("habits").innerHTML=HAB.map(x=>'<button class="hb '+(h[x[0]]?"on":"")+'" data-h="'+esc(x[0])+'" aria-pressed="'+!!h[x[0]]+'"><span class="c">'+(h[x[0]]?"✓":"")+'</span><span>'+esc(x[1])+'</span></button>').join("");
  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
  $("week").innerHTML=days.map(d=>{const c=HAB.filter(x=>(S.habits[ymd(d)]||{})[x[0]]).length;return '<div class="day '+(c>=4?"f2":c?"f1":"")+'" title="'+c+' hábitos">'+d.toLocaleDateString("es-ES",{weekday:"narrow"})+'</div>'}).join("");
 }
 function renderCal(){
- $("timeline").innerHTML=M.filter(m=>m.due&&m.t!=="maint").sort((a,b)=>a.due.localeCompare(b.due)).map(m=>{const[y,mo,d]=m.due.split("-").map(Number);return '<div class="tli '+(isDone(m.id)?"done":"")+'" data-m="'+m.id+'"><b class="g">'+new Date(y,mo-1,d).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})+'</b> · '+esc(m.n)+'<div class="small">'+T[m.t]+' · '+(isDone(m.id)?"completada":status(m)==="av"?"disponible":"bloqueada")+'</div></div>'}).join("");
+ $("timeline").innerHTML=M.filter(m=>m.due&&m.t!=="maint").sort((a,b)=>a.due.localeCompare(b.due)).map(m=>{const[y,mo,d]=m.due.split("-").map(Number);return '<div class="tli '+(isDone(m.id)?"done":"")+'" data-m="'+esc(m.id)+'"><b class="g">'+new Date(y,mo-1,d).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})+'</b> · '+esc(m.n)+'<div class="small">'+T[m.t]+' · '+(isDone(m.id)?"completada":status(m)==="av"?"disponible":"bloqueada")+'</div></div>'}).join("");
 }
 function renderAch(){
  const s={crit:Object.keys(S.quiz).some(id=>QUIZ[id]&&S.quiz[id].mode!=="auto"&&best(id)>=90),qp:Object.keys(S.quiz).filter(id=>QUIZ[id]&&S.quiz[id].pass).length,n:Object.keys(S.done).length,d:S.done,nw:S.fin?nw():-1,streak:streak(),br:new Set(Object.keys(S.done).map(id=>MM[id]&&MM[id].b)).size,lv:level(),xp:xp()};
@@ -701,6 +701,13 @@ async function setPin(id){
  S.pins=p;render();put("meta/pin",{ids:p});
 }
 /* ===== Forja de misiones (misiones creadas por el jugador) ===== */
+function rebuildGates(){
+ if(!LVX.some(Boolean))return;
+ const cs=M.filter(m=>m.custom).sort((a,b)=>String(a.created||"").localeCompare(String(b.created||""))||(a.prio||99)-(b.prio||99)||String(a.id).localeCompare(String(b.id)));
+ let k=0;
+ for(let i=1;i<LV.length;i++){if(!LVX[i])continue;k++;LV[i].gate=cs.length>=k?cs.slice(0,k).map(m=>m.id):["x"];LV[i].d=LV[i].gate[0]!=="x"?(k===1?"Completa tu primera misión":"Completa "+k+" de tus misiones"):(MM.q0&&!isDone("q0")?"Se revela al completar «El primer espejo»":"Forja una misión más para revelarlo")}
+ C.fogText=MM.q0&&!isDone("q0")?"Completa «El primer espejo» para revelarlo":"Forja una misión más para revelarlo";
+}
 function applyCustom(){
  for(let i=M.length-1;i>=0;i--)if(M[i].custom)M.splice(i,1);
  for(const k of Object.keys(MM))if(MM[k].custom)delete MM[k];
@@ -711,6 +718,7 @@ function applyCustom(){
   const mm={...m,custom:true,req:[],stages,acts:acts.length?acts:["Dar el primer paso."]};
   M.push(mm);MM[mm.id]=mm;PRIO[mm.id]=[mm.prio||12,mm.prioWhy||"Misión forjada por ti."];
  }
+ rebuildGates();
 }
 function stageOf(m){if(!Array.isArray(m.stages)||!m.stages.length)return null;let i=0;return m.stages.map(s=>({n:s.n,idx:(s.acts||[]).map(()=>i++)}))}
 function stepsHtml(m,sp,st){

@@ -2,11 +2,27 @@
 import { PrefsPanel } from '../components/Prefs';
 import Icon from '../components/Icon';
 import InstallApp from '../components/InstallApp';
+import Landing from '../components/Landing';
+import { track, trackDailyVisit } from '../lib/track';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, rememberDevice, setRememberDevice } from '../lib/supabase';
 import { useSession } from '../lib/useSession';
 import { MODES } from '../lib/modes';
+
+// Comprueba la forma de una partida importada antes de guardarla (tipos y tamaños).
+function validSave(s) {
+  const str = (v, max) => typeof v === 'string' && v.length <= max;
+  const c = s?.content;
+  if (s?.format !== 'life-rpg-save' || !MODES[s.mode] || !c || typeof c !== 'object') return false;
+  if (!Array.isArray(c.M) || !c.M.length || c.M.length > 500) return false;
+  if (!c.M.every(m => m && str(m.id, 60) && /^[\w-]+$/.test(m.id) && str(m.n, 200) && Array.isArray(m.acts) && Array.isArray(m.req))) return false;
+  if (!Array.isArray(c.B) || !c.B.every(b => b && str(b.id, 40) && str(b.n, 80))) return false;
+  if (!Array.isArray(c.LV) || !c.LV.every(l => l && str(l.n, 80) && Array.isArray(l.gate))) return false;
+  if (s.title != null && !str(s.title, 80)) return false;
+  if (s.docs != null && (typeof s.docs !== 'object' || Array.isArray(s.docs))) return false;
+  return true;
+}
 
 function Login() {
   const [tab, setTab] = useState('link');
@@ -22,6 +38,7 @@ function Login() {
     setRememberDevice(remember);
     if (tab === 'link') {
       const { error } = await supabase().auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } });
+      if (!error) track('login_link_sent');
       if (error) setErr(error.status === 429 ? 'Se han enviado demasiados emails. Espera un rato o entra con contraseña.' : 'No se pudo enviar el enlace. Revisa el email.'); else setSent(true);
     } else {
       const { error } = await supabase().auth.signInWithPassword({ email, password: pass });
@@ -38,9 +55,9 @@ function Login() {
   );
   return (
     <form onSubmit={send} className="menu" style={{ textAlign: 'left' }}>
-      <div className="seg" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'link'} onClick={() => setTab('link')}>Enlace por email</button>
-        <button type="button" role="tab" aria-selected={tab === 'pass'} onClick={() => setTab('pass')}>Contraseña</button>
+      <div className="seg" role="group" aria-label="Forma de entrar">
+        <button type="button" aria-pressed={tab === 'link'} onClick={() => setTab('link')}>Enlace por email</button>
+        <button type="button" aria-pressed={tab === 'pass'} onClick={() => setTab('pass')}>Contraseña</button>
       </div>
       <label htmlFor="email">Email</label>
       <input id="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" autoComplete="email" />
@@ -50,7 +67,7 @@ function Login() {
       </>}
       <label className="check"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> Recordar este dispositivo</label>
       <button className="btn" type="submit" disabled={busy}>{busy ? 'Un momento…' : tab === 'link' ? 'Enviar enlace de acceso' : 'Entrar'}</button>
-      {err && <div className="err">{err}</div>}
+      {err && <div className="err" role="alert">{err}</div>}
     </form>
   );
 }
@@ -92,15 +109,33 @@ export default function Home() {
 
   useEffect(() => {
     if (!session) return;
+    trackDailyVisit();
     supabase().from('saves').select('id,title,mode,updated_at').order('updated_at', { ascending: false })
       .then(({ data }) => setSaves(data || []));
   }, [session]);
 
+  async function exportSave(id) {
+    setDelMsg('');
+    const { data, error } = await supabase().from('saves').select('title,mode,content,docs').eq('id', id).single();
+    if (error || !data) { setDelMsg('No se pudo exportar la partida.'); return; }
+    const blob = new Blob([JSON.stringify({ format: 'life-rpg-save', version: 1, ...data }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (data.title || 'partida').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    setDelMsg('Copia descargada. Puedes importarla desde Perfil.');
+  }
+  async function signOut() {
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith('liferpg-') || k === 'rpg-visit') localStorage.removeItem(k); } catch {}
+    await supabase().auth.signOut();
+  }
   async function importSave(file) {
     setMsg('');
     try {
+      if (file.size > 2_000_000) { setMsg('Ese archivo es demasiado grande para ser una partida.'); return; }
       const s = JSON.parse(await file.text());
-      if (s.format !== 'life-rpg-save' || !MODES[s.mode] || !s.content?.M) { setMsg('Ese archivo no es una partida válida.'); return; }
+      if (!validSave(s)) { setMsg('Ese archivo no es una partida válida.'); return; }
       setMsg('Importando…');
       const { data, error } = await supabase().from('saves')
         .insert({ title: s.title || 'Partida importada', mode: s.mode, content: s.content, docs: s.docs || {} })
@@ -115,7 +150,8 @@ export default function Home() {
       <div className="wrap">
         <div className="small eyebrow">Tu vida, tu mundo, tus misiones</div>
         <h1 className="title g">Life RPG</h1>
-        {session === undefined ? null : !session ? <Login /> : view === 'menu' ? (
+        {!session && <Landing />}
+        {!session ? <div id="entrar" className="entrar"><h2 className="g" style={{ fontSize: 22, margin: '0 0 12px' }}>Entra o crea tu cuenta</h2>{session === undefined ? <p className="small" role="status">Comprobando tu sesión…</p> : <Login />}<p className="small" style={{ marginTop: 12 }}>Con el enlace por email no necesitas contraseña: si no tienes cuenta, se crea al entrar. Tus partidas son privadas.</p></div> : view === 'menu' ? (
           <div className="menu">
             <button className="btn" onClick={() => router.push('/nueva')}><Icon name="plus" /> Nueva partida</button>
             <button className="btn sec" disabled={!saves?.length} onClick={() => setView('continue')}>
@@ -156,6 +192,7 @@ export default function Home() {
                     <span className="ic" style={{ background: MODES[s.mode]?.tokens.panel2, color: MODES[s.mode]?.tokens.xp }}><Icon name={s.mode} size={24} /></span>
                     <span style={{ flex: 1 }}><b className="g" style={{ fontSize: 18 }}>{s.title}</b><br /><span className="small">{MODES[s.mode]?.name} · {new Date(s.updated_at).toLocaleDateString('es-ES')}</span></span>
                   </button>
+                  <button className="saveDel" aria-label={'Exportar ' + s.title} title="Descargar una copia" onClick={() => exportSave(s.id)}><Icon name="download" /></button>
                   <button className="saveDel" aria-label={'Eliminar ' + s.title} title="Eliminar partida" onClick={() => { setDelMsg(''); setDelId(s.id); }}><Icon name="trash" /></button>
                 </div>
               ))}
@@ -175,10 +212,10 @@ export default function Home() {
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={e => e.target.files[0] && importSave(e.target.files[0])} />
             <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
               <button className="btn sec" onClick={() => fileRef.current.click()}><Icon name="upload" /> Importar partida</button>
-              <button className="btn sec" onClick={() => supabase().auth.signOut()}>Cerrar sesión</button>
+              <button className="btn sec" onClick={signOut}>Cerrar sesión</button>
               <button className="btn sec" onClick={() => setView('menu')}>← Volver</button>
             </div>
-            {msg && <div className="err">{msg}</div>}
+            {msg && <div className="err" role="alert">{msg}</div>}
           </div>
         )}
         {(session === null || (session && view === 'menu')) && <InstallApp />}
