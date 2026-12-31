@@ -485,7 +485,7 @@ function renderHud(){
  }else if(rec){
   $("hud").innerHTML='<div class="hudIn sug"><div class="hudRow"><span class="hudIc">⚑</span><div style="flex:1;cursor:pointer;min-width:0" data-m="'+esc(rec.id)+'"><div class="hudT">Sin misiones fijadas</div><div class="hudN">Recomendada por prioridad: '+esc(rec.n)+'</div></div><button class="btn" data-pin="'+rec.id+'" style="min-height:40px">Fijar</button></div></div>';
   $("nextBox").innerHTML='Recomendada: <b>'+esc(rec.n)+'</b><div class="small">Pulsa para verla y fijarla</div>';$("nextBox").onclick=()=>openM(rec.id);
- }else{$("hud").innerHTML="";$("nextBox").textContent="Todo completado por ahora."}
+ }else{$("hud").innerHTML='<div class="hudIn sug"><div class="hudRow"><span class="hudIc">📜</span><div style="flex:1;min-width:0"><div class="hudT">¡Todo completado!</div><div class="hudN">Forja tu siguiente misión para seguir avanzando por el mapa.</div></div><button class="btn" id="hudForge" style="min-height:40px">Forjar</button></div></div>';$("hudForge").onclick=()=>openForge();$("nextBox").innerHTML='Todo completado por ahora. <button class="btn sec" id="nbForge" style="min-height:36px;margin-left:6px">Forjar misión</button>';$("nbForge").onclick=e=>{e.stopPropagation();openForge()}}
  $("nextBox").style.cursor="pointer";
 }
 function statVal(i){const brs=STATB[i];let b=Object.keys(S.done).filter(id=>MM[id]&&brs.includes(MM[id].b)).length*.5;if(i===2)b+=Math.floor(streak()/7)*.5;return[Math.min(10,STATS[i][1]+b),b]}
@@ -529,7 +529,7 @@ const canPin=id=>{const p=pins().concat(id),mn=p.filter(x=>MM[x].t==="main").len
 const isPinned=id=>pins().includes(id);
 const focusDots=()=>{const u=focusUsed();return '<span class="focus" title="Energía de foco: principal 2 · secundaria 1">Foco '+'●'.repeat(u)+'○'.repeat(Math.max(0,4-u))+' '+u+'/4</span>'};
 const prioOf=id=>(PRIO[id]||[99])[0];
-const recommended=()=>M.filter(m=>avail(m)&&m.t==="main").sort((a,b)=>prioOf(a.id)-prioOf(b.id))[0];
+const recommended=()=>{const av=M.filter(m=>avail(m)).sort((a,b)=>prioOf(a.id)-prioOf(b.id));return av.find(m=>m.t==="main")||av[0]};
 const stepsDone=id=>MM[id].acts.filter((_,i)=>(S.steps[id]||{})[i]).length;
 const quizOk=id=>!QUIZ[id]||!!(S.quiz[id]&&S.quiz[id].pass);
 const ready=id=>avail(MM[id])&&stepsDone(id)===MM[id].acts.length&&quizOk(id);
@@ -884,7 +884,7 @@ function msg(t){$("sync").textContent=t}
 async function setDone(id,on){
  const before=level();
  if(on)S.done[id]=today();else delete S.done[id];
- let nextPin=null,wasPinned=on&&isPinned(id);if(wasPinned){S.pins=pins().filter(x=>x!==id);const r=M.filter(m=>avail(m)&&m.id!==id&&m.t===MM[id].t&&!S.pins.includes(m.id)).sort((a,b)=>prioOf(a.id)-prioOf(b.id))[0];if(r&&canPin(r.id)){S.pins=S.pins.concat(r.id);nextPin=r.id}}
+ let nextPin=null,wasPinned=on&&isPinned(id);if(wasPinned){S.pins=pins().filter(x=>x!==id);const cand=M.filter(m=>avail(m)&&m.id!==id&&!S.pins.includes(m.id)).sort((a,b)=>prioOf(a.id)-prioOf(b.id));const r=cand.find(m=>m.t===MM[id].t)||cand[0];if(r&&canPin(r.id)){S.pins=S.pins.concat(r.id);nextPin=r.id}}
  render();lsSave();
  if(on){toast("⚔️ +"+MM[id].xp+" XP · "+MM[id].n);setTimeout(()=>maybeSuggest(id),2500);if(nextPin)setTimeout(()=>toast("📌 Nueva misión fijada: "+MM[nextPin].n),900);const after=level();if(after>before)setTimeout(()=>levelUp(after),700)}
  if(db){try{on?await db.doc("done/"+id).set({at:S.done[id]}):await db.doc("done/"+id).delete();if(wasPinned)await db.doc("meta/pin").set({ids:S.pins})}catch(e){msg("No se pudo guardar: "+(e.code||"error"))}}

@@ -144,7 +144,7 @@ alter table public.app_config add constraint app_config_trial_days_pos check (tr
 -- Al activar el cobro, la prueba de los jugadores que ya existían empieza a contar desde ese momento.
 create or replace function public.app_config_billing_start() returns trigger language plpgsql as $$
 begin
-  if new.billing_on and new.billing_start is null then new.billing_start := now(); end if;
+  if new.billing_on and new.keys_ok and new.billing_start is null then new.billing_start := now(); end if;
   return new;
 end $$;
 drop trigger if exists app_config_billing_start on public.app_config;

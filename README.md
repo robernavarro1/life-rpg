@@ -33,3 +33,13 @@ Cada partida guarda dos cosas: `content` (el mundo y las misiones de ese jugador
 - [x] Fase 4b · Asistente conversacional de misiones (preguntas de seguimiento y etapas)
 - [x] Fase 5 (parcial) · Etapas que se desbloquean en orden y oportunidades sugeridas por el Maestro
 - [ ] Fase 5 · Progresión dinámica (etapas y oportunidades)
+
+## Activar la prueba gratis y el cobro (Stripe)
+
+Hasta completar estos pasos, todo el mundo juega gratis.
+
+1. Supabase → SQL Editor: ejecuta `supabase/schema.sql` entero (se puede repetir sin problema).
+2. Stripe en modo test: crea el producto mensual, configura el portal de clientes, el webhook a `/api/billing/webhook` (eventos `checkout.session.completed`, `customer.subscription.*`, `invoice.paid`, `invoice.payment_failed`) y los emails de pago fallido.
+3. Vercel → Environment Variables: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_PRICE_LABEL`, `NEXT_PUBLIC_TRIAL_DAYS`, `NEXT_PUBLIC_SELLER_NIF`, `NEXT_PUBLIC_SELLER_ADDRESS` y, para los textos públicos, `NEXT_PUBLIC_BILLING=on`. Redespliega.
+4. Supabase → Table Editor → `app_config`: pon `keys_ok = true` y después `billing_on = true`. En ese momento empieza a contar la prueba de quien ya tenía cuenta.
+5. Haz un pago de prueba completo (tarjeta 4242…, rechazada 4000 0000 0000 0002, 3D Secure 4000 0027 6000 3184, cancelación desde el portal). Para pasar a real, repite el paso 2 en modo real y cambia las claves de Stripe en Vercel.

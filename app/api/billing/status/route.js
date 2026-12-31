@@ -10,5 +10,5 @@ export async function GET(req) {
   const { data: sub } = await sb.from('subscriptions').select('status,current_period_end,cancel_at_period_end').eq('user_id', user.id).maybeSingle().then(r => r, () => ({ data: null }));
   const a = access(user, sub, cfg);
   const cd = cfg.enabled ? chargeDate(user, cfg) : null;
-  return Response.json({ ...a, enabled: cfg.enabled, misconfigured: cfg.misconfigured, priceLabel: cfg.priceLabel, chargeDate: cd ? cd.toISOString() : null });
+  return Response.json({ ...a, enabled: cfg.enabled, misconfigured: cfg.misconfigured, dbEnforces: cfg.dbEnforces, priceLabel: cfg.priceLabel, chargeDate: cd ? cd.toISOString() : null });
 }
