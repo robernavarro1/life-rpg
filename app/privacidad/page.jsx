@@ -31,6 +31,7 @@ export default function Privacidad() {
         <li><b>Supabase</b>: guarda tu cuenta y tus partidas.</li>
         <li><b>Vercel</b>: aloja la web y mide visitas de forma agregada, sin cookies de publicidad.</li>
         <li><b>Google Fonts</b>: sirve los tipos de letra; tu navegador le pide los archivos, como en la mayoría de webs.</li>
+        <li><b>Stripe</b>: solo si te suscribes. Gestiona el pago; tu tarjeta nunca pasa por nuestros servidores.</li>
         <li><b>Anthropic</b>: solo si usas el Maestro. Lo que le escribes se envía para generar la respuesta.</li>
       </ul>
 

@@ -8,11 +8,13 @@ import { PREFS_SCRIPT } from '../../../lib/prefs';
 import { StylePicker } from '../../../components/Prefs';
 import { createBridge } from '../../../lib/bridge';
 import Icon from '../../../components/Icon';
+import PlanCard, { useAccess } from '../../../components/PlanCard';
 
 export default function Play() {
   const { id } = useParams();
   const router = useRouter();
   const session = useSession();
+  const acc = useAccess(session);
   const frame = useRef();
   const bridgeRef = useRef();
   const [save, setSave] = useState(null);
@@ -53,6 +55,7 @@ export default function Play() {
     return () => { window.removeEventListener('pagehide', flush); window.removeEventListener('beforeunload', warn); document.removeEventListener('visibilitychange', onVis); bridge.flush(); };
   }, [save]);
 
+  if (acc?.state === 'expired') return <main className="wrap" style={{ paddingTop: 48, maxWidth: 520 }}><h1 className="g" style={{ fontSize: 28 }}>Tu prueba gratis ha terminado</h1><PlanCard a={acc} /><button className="btn sec" style={{ marginTop: 12 }} onClick={() => router.push('/')}>Volver al menú</button></main>;
   if (err) return <main className="wrap" style={{ paddingTop: 48 }}><h1 className="g" style={{ fontSize: 28 }}>No encontramos esa partida</h1><p className="small">Puede que se haya eliminado o que pertenezca a otra cuenta.</p><button className="btn" onClick={() => router.push('/')}>Volver al menú</button></main>;
   const mode = save ? MODES[save.mode] : null;
   return (

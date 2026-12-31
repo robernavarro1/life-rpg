@@ -3,6 +3,7 @@ import { PrefsPanel } from '../components/Prefs';
 import Icon from '../components/Icon';
 import InstallApp from '../components/InstallApp';
 import Landing from '../components/Landing';
+import PlanCard, { useAccess } from '../components/PlanCard';
 import { track, trackDailyVisit } from '../lib/track';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -101,6 +102,7 @@ function PasswordBox() {
 export default function Home() {
   const session = useSession();
   const router = useRouter();
+  const acc = useAccess(session);
   const [saves, setSaves] = useState(null);
   const [loadError, setLoadError] = useState(false);
   function loadSaves() {
@@ -174,9 +176,10 @@ export default function Home() {
         <div className="small eyebrow">Tu vida, tu mundo, tus misiones</div>
         <h1 className="title g">Life RPG</h1>
         {!session && <Landing />}
-        {!session ? <div id="entrar" className="entrar"><h2 className="g" style={{ fontSize: 22, margin: '0 0 12px' }}>Entra o crea tu cuenta</h2>{session === undefined ? <p className="small" role="status">Comprobando tu sesión…</p> : <Login />}<p className="small" style={{ marginTop: 12 }}>Con el enlace por email no necesitas contraseña: si no tienes cuenta, se crea al entrar. Otros jugadores no pueden ver tus partidas. <a href="/privacidad">Privacidad</a>.</p></div> : view === 'menu' ? (
+        {!session ? <div id="entrar" className="entrar"><h2 className="g" style={{ fontSize: 22, margin: '0 0 12px' }}>Entra o crea tu cuenta</h2>{session === undefined ? <p className="small" role="status">Comprobando tu sesión…</p> : <Login />}<p className="small" style={{ marginTop: 12 }}>Con el enlace por email no necesitas contraseña: si no tienes cuenta, se crea al entrar. Otros jugadores no pueden ver tus partidas. <a href="/privacidad">Privacidad</a> · <a href="/condiciones">Condiciones</a>.</p></div> : view === 'menu' ? (
           <div className="menu">
-            <button className="btn" onClick={() => router.push('/nueva')}><Icon name="plus" /> Nueva partida</button>
+            <PlanCard a={acc} />
+            <button className="btn" disabled={acc?.state === 'expired'} onClick={() => router.push('/nueva')}><Icon name="plus" /> Nueva partida</button>
             {loadError && <div className="err" role="alert">No hemos podido cargar tus partidas. Tus datos siguen guardados. <button className="btn sec" style={{ minHeight: 36, marginLeft: 6 }} onClick={loadSaves}>Reintentar</button></div>}
             <button className="btn sec" disabled={!saves?.length} onClick={() => setView('continue')}>
               <Icon name="play" /> Continuar{saves === null ? (loadError ? '' : ' (cargando…)') : saves.length ? '' : ' (sin partidas)'}

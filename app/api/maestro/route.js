@@ -1,6 +1,7 @@
 // El Maestro: corrige pruebas y (en próximas fases) diseña misiones.
 // La clave de la API de Claude vive solo aquí, en el servidor.
 import { createClient } from '@supabase/supabase-js';
+import { access } from '../../../lib/plan';
 
 export const runtime = 'nodejs';
 
@@ -12,6 +13,10 @@ export async function POST(req) {
   });
   const { data: u, error: ue } = await sb.auth.getUser(token);
   if (ue || !u?.user) return Response.json({ code: 'not_granted', message: 'Sesión no válida.' }, { status: 401 });
+
+  // Con los pagos activados, la prueba caducada no da acceso al Maestro.
+  const { data: subRow } = await sb.from('subscriptions').select('status').eq('user_id', u.user.id).maybeSingle().then(r => r, () => ({ data: null }));
+  if (access(u.user, subRow).state === 'expired') return Response.json({ code: 'not_granted', message: 'Tu prueba gratis ha terminado. Suscríbete desde el menú para seguir usando el Maestro.' }, { status: 402 });
 
   const RESTING = 'El Maestro está descansando ahora mismo. Puedes seguir jugando: usa «A mano» para forjar misiones y la autoevaluación en las pruebas.';
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ code: 'unavailable', message: RESTING }, { status: 503 });
