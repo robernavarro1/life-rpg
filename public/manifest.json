@@ -1,1 +1,19 @@
-{"name":"Life RPG","short_name":"Life RPG","start_url":"/","display":"standalone","background_color":"#0f0b1c","theme_color":"#0f0b1c","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "Life RPG",
+  "short_name": "Life RPG",
+  "description": "Convierte tu vida real en un juego de rol.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#211C17",
+  "theme_color": "#211C17",
+  "lang": "es",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,6 +1,7 @@
 'use client';
 import { PrefsPanel } from '../components/Prefs';
 import Icon from '../components/Icon';
+import InstallApp from '../components/InstallApp';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, rememberDevice, setRememberDevice } from '../lib/supabase';
@@ -180,6 +181,7 @@ export default function Home() {
             {msg && <div className="err">{msg}</div>}
           </div>
         )}
+        {(session === null || (session && view === 'menu')) && <InstallApp />}
       </div>
     </main>
   );
