@@ -17,6 +17,12 @@ export default function Privacidad() {
         <li>Datos de uso básicos (por ejemplo, qué día entras o cuándo completas una misión), para saber si el juego ayuda a la gente a volver y mejorarlo.</li>
       </ul>
 
+      <h2>Para qué y con qué base legal</h2>
+      <ul>
+        <li>Darte el servicio que pides (cuenta, partidas, Maestro): ejecución del acuerdo de uso que aceptas al registrarte.</li>
+        <li>Medir el uso de forma básica para mejorar el juego: interés legítimo en saber si funciona. Puedes oponerte escribiéndonos.</li>
+      </ul>
+
       <h2>Quién puede verlos</h2>
       <p>Otros jugadores no pueden ver tus partidas. El responsable puede acceder a la base de datos para mantener el servicio, y no vende ni cede tus datos a terceros con fines comerciales.</p>
 
@@ -27,6 +33,9 @@ export default function Privacidad() {
         <li><b>Google Fonts</b>: sirve los tipos de letra; tu navegador le pide los archivos, como en la mayoría de webs.</li>
         <li><b>Anthropic</b>: solo si usas el Maestro. Lo que le escribes se envía para generar la respuesta.</li>
       </ul>
+
+      <h2>Transferencias fuera de la UE</h2>
+      <p>Algunos de estos proveedores son empresas de Estados Unidos o pueden tratar datos allí. Lo hacen con las garantías que prevé el RGPD, como las cláusulas contractuales tipo de la Comisión Europea o el Marco de Privacidad de Datos UE-EE. UU.</p>
 
       <h2>Cuánto tiempo los guardamos</h2>
       <p>Mientras tengas cuenta. Si eliminas tus partidas desaparecen de inmediato; si pides borrar la cuenta, eliminamos también tu email en un plazo máximo de 30 días.</p>

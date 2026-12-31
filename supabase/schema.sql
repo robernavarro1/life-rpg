@@ -69,11 +69,39 @@ grant insert on public.events to authenticated;
 -- from f where first between now() - interval '14 days' and now() - interval '7 days';
 
 -- Guardado atómico por claves (evita que dos dispositivos se pisen). La web lo usa si existe.
+drop function if exists public.patch_save(uuid, jsonb, text[]);
 create or replace function public.patch_save(p_id uuid, p_set jsonb, p_del text[])
-returns void language sql security invoker set search_path = '' as $$
+returns int language plpgsql security invoker set search_path = '' as $$
+declare n int;
+begin
   update public.saves
      set docs = (docs || p_set) - p_del, updated_at = now()
    where id = p_id and user_id = auth.uid();
-$$;
+  get diagnostics n = row_count;
+  return n;  -- 0 = la partida ya no existe
+end $$;
 revoke all on function public.patch_save(uuid, jsonb, text[]) from public, anon;
 grant execute on function public.patch_save(uuid, jsonb, text[]) to authenticated;
+
+-- Tope global diario del Maestro (protege la factura aunque haya muchas cuentas).
+create table if not exists public.maestro_global (day date primary key default current_date, n int not null default 0);
+alter table public.maestro_global enable row level security;
+create or replace function public.bump_maestro_global() returns int
+language plpgsql security definer set search_path = public as $$
+declare total int;
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  insert into maestro_global(day, n) values (current_date, 1)
+  on conflict (day) do update set n = maestro_global.n + 1 returning n into total;
+  return total;
+end $$;
+revoke all on function public.bump_maestro_global() from public;
+grant execute on function public.bump_maestro_global() to authenticated;
+
+-- Límites de tamaño para que nadie llene la base de datos.
+alter table public.saves drop constraint if exists saves_docs_size;
+alter table public.saves add constraint saves_docs_size check (pg_column_size(docs) < 2000000) not valid;
+alter table public.saves drop constraint if exists saves_content_size;
+alter table public.saves add constraint saves_content_size check (pg_column_size(content) < 1000000) not valid;
+alter table public.events drop constraint if exists events_props_size;
+alter table public.events add constraint events_props_size check (pg_column_size(props) < 2000) not valid;

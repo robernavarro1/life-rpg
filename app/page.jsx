@@ -139,13 +139,18 @@ export default function Home() {
     setDelMsg('Copia descargada. Puedes importarla desde Perfil.');
   }
   const [wipe, setWipe] = useState(false);
+  const [confirmOut, setConfirmOut] = useState(false);
   async function deleteAll() {
     const { error } = await supabase().from('saves').delete().not('id', 'is', null);
     if (error) { setMsg('No se pudieron borrar tus partidas. Inténtalo de nuevo.'); return; }
     await signOut();
   }
   async function signOut() {
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith('liferpg-') || k === 'rpg-visit') localStorage.removeItem(k); } catch {}
+    try {
+      const pend = [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(k => k.startsWith('liferpg-pending-'));
+      if (pend.length && !confirmOut) { setConfirmOut(true); setMsg('Tienes cambios de una partida sin sincronizar. Abre la partida con conexión para guardarlos, o pulsa otra vez «Cerrar sesión» para descartarlos.'); return; }
+      for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k.startsWith('liferpg-') || k === 'rpg-visit') st.removeItem(k);
+    } catch {}
     await supabase().auth.signOut();
   }
   async function importSave(file) {
