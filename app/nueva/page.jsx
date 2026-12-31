@@ -29,7 +29,7 @@ export default function NewGame() {
 
   return (
     <main className="wrap">
-      <div className="top"><button className="btn sec" onClick={() => router.push('/')}>← Menú</button><span className="small">Nueva partida · paso 1 de 2</span></div>
+      <div className="top"><button className="btn sec" onClick={() => router.push('/')}>← Menú</button><span className="small">Nueva partida</span></div>
       <h1 className="g" style={{ fontSize: 'clamp(32px,5vw,48px)', marginTop: 24 }}>Elige tu camino</h1>
       <p className="small" style={{ maxWidth: 640 }}>Cada modo tiene su propio mundo, su estética y su manera de entender el progreso. Puedes tener varias partidas en modos distintos.</p>
       <div className="modes">

@@ -20,11 +20,13 @@ export async function POST(req) {
   const { data: row } = await sb.from('maestro_usage').select('n').eq('user_id', u.user.id).eq('day', today).maybeSingle();
   if ((row?.n || 0) >= limit) return Response.json({ code: 'rate_limited', message: 'Has usado al Maestro muchas veces hoy. Vuelve mañana o usa «A mano».' }, { status: 429 });
   const body = await req.json().catch(() => null);
-  const messages = Array.isArray(body?.messages) ? body.messages.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content).slice(0, 6000) })) : null;
+  const messages = Array.isArray(body?.messages) ? body.messages.slice(-8).filter(m => m && typeof m.content === 'string' && m.content.trim()).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.slice(0, 6000) })) : null;
   if (!messages?.length) return Response.json({ code: 'bad_request', message: 'Mensaje vacío.' }, { status: 400 });
 
-  const call = async msgs => {
+  const call = async msgs => { try { return await callInner(msgs); } catch (e) { console.error('Maestro fetch failed', e?.name); return { error: { code: 'unavailable', message: RESTING } }; } };
+  const callInner = async msgs => {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
+      signal: AbortSignal.timeout(40000),
       method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({

@@ -30,13 +30,17 @@ export default function Play() {
   useEffect(() => {
     if (!save) return;
     const mode = MODES[save.mode] || MODES.exito;
-    const bridge = createBridge(save, setStatus);
+    const bridge = createBridge(save, st => {
+      setStatus(st);
+      // Que el aviso de dentro del juego diga lo mismo que la cabecera.
+      try { const el = frame.current?.contentDocument?.getElementById('sync'); if (el && st === 'error') el.textContent = 'Sin conexión: tus cambios se guardarán en cuanto vuelva.'; else if (el && st === 'saved') el.textContent = 'Progreso sincronizado en tu cuenta.'; } catch {}
+    });
     bridgeRef.current = bridge;
     window.__rpgDb = bridge.db;
     window.__rpgSample = bridge.sample;
     const cfg = JSON.stringify({ saveId: save.id, mode: save.mode, content: { ...save.content, blend: blendOf(save) } }).replace(/</g, '\\u003c');
     fetch('/engine.html').then(r => r.text()).then(engine => {
-      frame.current.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+      frame.current.srcdoc = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Partida · Life RPG</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         + '<script>' + PREFS_SCRIPT + 'window.__RPG__=' + cfg + ';window.claude={use:async function(n){return n==="db"?parent.__rpgDb:n==="sample"?parent.__rpgSample:null}};<\/script>'
         + '<style>body{margin:0}</style></head><body>' + engine + '<style>' + modeCss(mode, blendOf(save)) + '</style></body></html>';
     });
@@ -44,7 +48,9 @@ export default function Play() {
     const warn = e => { if (bridge.isDirty()) { bridge.flush(); e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', warn);
-    return () => { window.removeEventListener('pagehide', flush); window.removeEventListener('beforeunload', warn); bridge.flush(); };
+    const onVis = () => { if (document.visibilityState === 'visible') bridge.refresh(); else bridge.flush(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { window.removeEventListener('pagehide', flush); window.removeEventListener('beforeunload', warn); document.removeEventListener('visibilitychange', onVis); bridge.flush(); };
   }, [save]);
 
   if (err) return <main className="wrap" style={{ paddingTop: 48 }}><h1 className="g" style={{ fontSize: 28 }}>No encontramos esa partida</h1><p className="small">Puede que se haya eliminado o que pertenezca a otra cuenta.</p><button className="btn" onClick={() => router.push('/')}>Volver al menú</button></main>;
@@ -52,10 +58,10 @@ export default function Play() {
   return (
     <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px max(3vw,12px)', paddingTop: 'max(8px,env(safe-area-inset-top))', background: 'var(--panel)', color: 'var(--ink)', borderBottom: '1px solid var(--line)' }}>
-        <button className="btn sec" style={{ minHeight: 40, padding: '0 14px' }} onClick={() => { bridgeRef.current?.flush(); router.push('/'); }}>☰ Menú</button>
+        <button className="btn sec" aria-label="Volver al menú" style={{ minHeight: 44, padding: '0 12px', flex: 'none' }} onClick={() => { bridgeRef.current?.flush(); router.push('/'); }}>☰<span className="hideSm"> Menú</span></button>
         <span className="g" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>{save && <Icon name={save.mode} />}{save && blendOf(save) ? <Icon name={blendOf(save)} /> : null}<span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{save?.title || 'Cargando…'}</span></span>
-        <StylePicker frame={frame} />
-        <span className="small" role="status" aria-live="polite">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin guardar · reintentando' : ''}</span>
+        <span className="hideSm"><StylePicker frame={frame} /></span>
+        <span className="small" role="status" aria-live="polite">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin conexión' : ''}</span>
       </div>
       <iframe ref={frame} title="Partida" style={{ flex: 1, border: 0, width: '100%' }} />
     </div>

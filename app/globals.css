@@ -118,3 +118,7 @@ input[type=password]{width:100%;font:16px var(--fb);min-height:48px;padding:10px
 .lpMode{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--acc)}
 .lpMode b{color:var(--ink)}
 .entrar{max-width:520px;margin:28px auto 0;padding:20px;border-radius:20px;background:var(--panel);border:1px solid var(--line);text-align:left;scroll-margin-top:16px}
+
+@media (max-width:600px){.hideSm{display:none}}
+.legal h2{font-size:20px;margin:26px 0 8px}.legal p,.legal li{font-size:16px;line-height:1.6}.legal ul{padding-left:20px}
+.seg{grid-template-columns:repeat(3,1fr)}.seg button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#0f1a24)}

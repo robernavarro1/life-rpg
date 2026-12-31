@@ -1,0 +1,37 @@
+export const metadata = { title: 'Privacidad · Life RPG', description: 'Qué datos guarda Life RPG, para qué y cómo borrarlos.' };
+
+export default function Privacidad() {
+  return (
+    <main className="wrap legal" style={{ maxWidth: 720, paddingBlock: 32 }}>
+      <a href="/" className="small">← Volver a Life RPG</a>
+      <h1 className="g" style={{ fontSize: 'clamp(28px,5vw,40px)', margin: '16px 0 8px' }}>Privacidad</h1>
+      <p className="small">Última actualización: 31 de diciembre de 2026. Life RPG está en fase de pruebas.</p>
+
+      <h2>Quién es el responsable</h2>
+      <p>Roberto Navarro Mercado, creador de Life RPG. Para cualquier duda o para ejercer tus derechos, escribe a <b>robernavarrotraiding@gmail.com</b>.</p>
+
+      <h2>Qué datos guardamos</h2>
+      <ul>
+        <li>Tu email, para que puedas entrar en tu cuenta.</li>
+        <li>Tus partidas: objetivos, misiones, hábitos, notas del diario y, si las introduces, cifras de finanzas personales.</li>
+        <li>Datos de uso básicos (por ejemplo, qué día entras o cuándo completas una misión), para saber si el juego ayuda a la gente a volver y mejorarlo.</li>
+      </ul>
+
+      <h2>Quién puede verlos</h2>
+      <p>Otros jugadores no pueden ver tus partidas. El responsable puede acceder a la base de datos para mantener el servicio, y no vende ni cede tus datos a terceros con fines comerciales.</p>
+
+      <h2>Proveedores que intervienen</h2>
+      <ul>
+        <li><b>Supabase</b>: guarda tu cuenta y tus partidas.</li>
+        <li><b>Vercel</b>: aloja la web y mide visitas de forma agregada, sin cookies de publicidad.</li>
+        <li><b>Anthropic</b>: solo si usas el Maestro. Lo que le escribes se envía para generar la respuesta.</li>
+      </ul>
+
+      <h2>Cuánto tiempo los guardamos</h2>
+      <p>Mientras tengas cuenta. Si eliminas tus partidas desaparecen de inmediato; si pides borrar la cuenta, eliminamos también tu email en un plazo máximo de 30 días.</p>
+
+      <h2>Tus derechos</h2>
+      <p>Puedes descargar una copia de cada partida y eliminarla desde el menú, y borrar todas tus partidas desde Perfil. Para acceder, corregir u oponerte al uso de tus datos, o para borrar la cuenta por completo, escríbenos al email de arriba. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+    </main>
+  );
+}

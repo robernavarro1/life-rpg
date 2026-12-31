@@ -41,15 +41,21 @@ function Login() {
       if (!error) track('login_link_sent');
       if (error) setErr(error.status === 429 ? 'Se han enviado demasiados emails. Espera un rato o entra con contraseña.' : 'No se pudo enviar el enlace. Revisa el email.'); else setSent(true);
     } else {
-      const { error } = await supabase().auth.signInWithPassword({ email, password: pass });
-      if (error) setErr('Email o contraseña incorrectos. Si aún no tienes contraseña, entra con enlace y créala en Perfil.');
+      if (tab === 'new') {
+        const { data, error } = await supabase().auth.signUp({ email, password: pass, options: { emailRedirectTo: window.location.origin } });
+        if (error) setErr(/registered|exists/i.test(error.message || '') ? 'Ya hay una cuenta con ese email. Entra con tu contraseña o con enlace.' : 'No se pudo crear la cuenta. Revisa el email y usa al menos 8 caracteres.');
+        else { track('signup', { via: 'password' }); if (!data.session) setSent(true); }
+      } else {
+        const { error } = await supabase().auth.signInWithPassword({ email, password: pass });
+        if (error) setErr('Email o contraseña incorrectos. Si aún no tienes contraseña, entra con enlace o crea una cuenta.');
+      }
     }
     setBusy(false);
   }
   if (sent) return (
     <div className="card" style={{ maxWidth: 380, margin: '32px auto 0' }}>
       <h3 className="g">Revisa tu correo</h3>
-      <p className="small">Te hemos enviado un enlace a <b>{email}</b>. Ábrelo en este mismo dispositivo y navegador para entrar.</p>
+      <p className="small">Te hemos enviado un enlace a <b>{email}</b>. Ábrelo en este mismo dispositivo y navegador para entrar. Si no llega en unos minutos, mira en spam o crea la cuenta con contraseña.</p>
       <p className="small">Consejo: una vez dentro, crea una contraseña en <b>Perfil</b> y no volverás a necesitar emails.</p>
     </div>
   );
@@ -58,15 +64,16 @@ function Login() {
       <div className="seg" role="group" aria-label="Forma de entrar">
         <button type="button" aria-pressed={tab === 'link'} onClick={() => setTab('link')}>Enlace por email</button>
         <button type="button" aria-pressed={tab === 'pass'} onClick={() => setTab('pass')}>Contraseña</button>
+        <button type="button" aria-pressed={tab === 'new'} onClick={() => setTab('new')}>Crear cuenta</button>
       </div>
       <label htmlFor="email">Email</label>
       <input id="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="tu@email.com" autoComplete="email" />
-      {tab === 'pass' && <>
+      {tab !== 'link' && <>
         <label htmlFor="pass">Contraseña</label>
-        <input id="pass" type="password" required minLength={8} value={pass} onChange={e => setPass(e.target.value)} autoComplete="current-password" />
+        <input id="pass" type="password" required minLength={8} value={pass} onChange={e => setPass(e.target.value)} autoComplete={tab === 'new' ? 'new-password' : 'current-password'} placeholder={tab === 'new' ? 'Mínimo 8 caracteres' : ''} />
       </>}
       <label className="check"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} /> Recordar este dispositivo</label>
-      <button className="btn" type="submit" disabled={busy}>{busy ? 'Un momento…' : tab === 'link' ? 'Enviar enlace de acceso' : 'Entrar'}</button>
+      <button className="btn" type="submit" disabled={busy}>{busy ? 'Un momento…' : tab === 'link' ? 'Enviar enlace de acceso' : tab === 'new' ? 'Crear mi cuenta' : 'Entrar'}</button>
       {err && <div className="err" role="alert">{err}</div>}
     </form>
   );
@@ -95,6 +102,12 @@ export default function Home() {
   const session = useSession();
   const router = useRouter();
   const [saves, setSaves] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+  function loadSaves() {
+    setLoadError(false);
+    supabase().from('saves').select('id,title,mode,updated_at').order('updated_at', { ascending: false })
+      .then(({ data, error }) => { if (error) setLoadError(true); else setSaves(data || []); }, () => setLoadError(true));
+  }
   const [delId, setDelId] = useState(null), [delBusy, setDelBusy] = useState(false), [delMsg, setDelMsg] = useState('');
   async function removeSave(id) {
     setDelBusy(true);
@@ -110,8 +123,7 @@ export default function Home() {
   useEffect(() => {
     if (!session) return;
     trackDailyVisit();
-    supabase().from('saves').select('id,title,mode,updated_at').order('updated_at', { ascending: false })
-      .then(({ data }) => setSaves(data || []));
+    loadSaves();
   }, [session]);
 
   async function exportSave(id) {
@@ -125,6 +137,12 @@ export default function Home() {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     setDelMsg('Copia descargada. Puedes importarla desde Perfil.');
+  }
+  const [wipe, setWipe] = useState(false);
+  async function deleteAll() {
+    const { error } = await supabase().from('saves').delete().not('id', 'is', null);
+    if (error) { setMsg('No se pudieron borrar tus partidas. Inténtalo de nuevo.'); return; }
+    await signOut();
   }
   async function signOut() {
     try { for (const k of Object.keys(localStorage)) if (k.startsWith('liferpg-') || k === 'rpg-visit') localStorage.removeItem(k); } catch {}
@@ -151,22 +169,19 @@ export default function Home() {
         <div className="small eyebrow">Tu vida, tu mundo, tus misiones</div>
         <h1 className="title g">Life RPG</h1>
         {!session && <Landing />}
-        {!session ? <div id="entrar" className="entrar"><h2 className="g" style={{ fontSize: 22, margin: '0 0 12px' }}>Entra o crea tu cuenta</h2>{session === undefined ? <p className="small" role="status">Comprobando tu sesión…</p> : <Login />}<p className="small" style={{ marginTop: 12 }}>Con el enlace por email no necesitas contraseña: si no tienes cuenta, se crea al entrar. Tus partidas son privadas.</p></div> : view === 'menu' ? (
+        {!session ? <div id="entrar" className="entrar"><h2 className="g" style={{ fontSize: 22, margin: '0 0 12px' }}>Entra o crea tu cuenta</h2>{session === undefined ? <p className="small" role="status">Comprobando tu sesión…</p> : <Login />}<p className="small" style={{ marginTop: 12 }}>Con el enlace por email no necesitas contraseña: si no tienes cuenta, se crea al entrar. Otros jugadores no pueden ver tus partidas. <a href="/privacidad">Privacidad</a>.</p></div> : view === 'menu' ? (
           <div className="menu">
             <button className="btn" onClick={() => router.push('/nueva')}><Icon name="plus" /> Nueva partida</button>
+            {loadError && <div className="err" role="alert">No hemos podido cargar tus partidas. Tus datos siguen guardados. <button className="btn sec" style={{ minHeight: 36, marginLeft: 6 }} onClick={loadSaves}>Reintentar</button></div>}
             <button className="btn sec" disabled={!saves?.length} onClick={() => setView('continue')}>
-              <Icon name="play" /> Continuar{saves?.length ? '' : ' (sin partidas)'}
+              <Icon name="play" /> Continuar{saves === null ? (loadError ? '' : ' (cargando…)') : saves.length ? '' : ' (sin partidas)'}
             </button>
             <button className="btn sec" onClick={() => setView('profile')}><Icon name="user" /> Perfil</button>
             <div className="homeReco">
               <h2 className="g">¿Qué te apetece jugar hoy?</h2>
               <p className="small" style={{ margin: '6px 0 0' }}>Cuéntanos qué buscas y te recomendaremos la mejor experiencia de juego. Incluso podemos combinar varios modos para ti.</p>
               <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={() => router.push('/recomendador')}><Icon name="compass" /> Encontrar mi modo de juego</button>
-              <div className="row2">
-                <button className="btn sec" onClick={() => router.push('/recomendador?m=quick')}><Icon name="bolt" size={18} /> Rápida (3 preguntas)</button>
-                <button className="btn sec" onClick={() => router.push('/recomendador?m=mood')}><Icon name="mood" size={18} /> Según cómo estoy hoy</button>
-                <button className="btn sec" onClick={() => router.push('/nueva')}><Icon name="map" size={18} /> Explorar modos</button>
-              </div>
+
               {session.user.user_metadata?.plan && (() => { const pl = session.user.user_metadata.plan; return (
                 <div className="small" style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
                   <b style={{ color: 'var(--ink)' }}>Tu plan guardado{pl.minutes ? ' · ' + pl.minutes + ' min' : ''}</b>
@@ -205,7 +220,7 @@ export default function Home() {
           <div className="card" style={{ maxWidth: 420, margin: '24px auto 0', textAlign: 'left' }}>
             <h3 className="g">Perfil</h3>
             <p className="small">Sesión iniciada como <b>{session.user.email}</b></p>
-            <p className="small">Tus partidas son privadas: solo tú puedes verlas.</p>
+            <p className="small">Otros jugadores no pueden ver tus partidas. <a href="/privacidad">Cómo tratamos tus datos</a>.</p>
             <p className="small">Dispositivo: {rememberDevice() ? 'recordado (la sesión sigue abierta)' : 'no recordado (se cierra al salir)'}</p>
             <PasswordBox />
             <PrefsPanel />
@@ -213,6 +228,13 @@ export default function Home() {
             <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
               <button className="btn sec" onClick={() => fileRef.current.click()}><Icon name="upload" /> Importar partida</button>
               <button className="btn sec" onClick={signOut}>Cerrar sesión</button>
+              {!wipe ? <button className="btn sec" onClick={() => setWipe(true)}>Borrar todas mis partidas</button> : (
+                <div className="delConfirm" role="alertdialog" aria-labelledby="wipeT">
+                  <b id="wipeT">¿Borrar todas tus partidas?</b>
+                  <div className="small">Se eliminan para siempre y se cierra la sesión. Descarga antes una copia si la quieres. Para borrar también tu email, escríbenos (lo explicamos en <a href="/privacidad">Privacidad</a>).</div>
+                  <div className="row2"><button className="btn danger" onClick={deleteAll}>Sí, borrar todo</button><button className="btn sec" onClick={() => setWipe(false)}>Cancelar</button></div>
+                </div>
+              )}
               <button className="btn sec" onClick={() => setView('menu')}>← Volver</button>
             </div>
             {msg && <div className="err" role="alert">{msg}</div>}
