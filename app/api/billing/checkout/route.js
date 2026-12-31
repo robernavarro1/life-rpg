@@ -16,25 +16,29 @@ export async function POST(req) {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const { data: sub } = await sb.from('subscriptions').select('stripe_customer_id,status').eq('user_id', user.id).maybeSingle();
     if (sub && OPEN.includes(sub.status)) return Response.json({ message: 'Ya tienes una suscripción. Gestiónala desde «Gestionar o cancelar suscripción».', portal: true }, { status: 409 });
-    if (sub?.stripe_customer_id) {
-      const existing = await stripe.subscriptions.list({ customer: sub.stripe_customer_id, status: 'all', limit: 10 });
-      if (existing.data.some(s => OPEN.includes(s.status))) return Response.json({ message: 'Ya tienes una suscripción. Gestiónala desde «Gestionar o cancelar suscripción».', portal: true }, { status: 409 });
+    // Un único cliente de Stripe por jugador, aunque el webhook aún no haya llegado: se busca por email y user_id.
+    let customerId = sub?.stripe_customer_id;
+    if (!customerId) {
+      const found = await stripe.customers.list({ email: user.email, limit: 10 });
+      customerId = found.data.find(c => c.metadata?.user_id === user.id)?.id;
+      if (!customerId) customerId = (await stripe.customers.create({ email: user.email, metadata: { user_id: user.id } })).id;
     }
+    const existing = await stripe.subscriptions.list({ customer: customerId, status: 'all', limit: 10 });
+    if (existing.data.some(s => OPEN.includes(s.status))) return Response.json({ message: 'Ya tienes una suscripción activa o en proceso. Si acabas de pagar, espera unos segundos y recarga.', portal: !!sub?.stripe_customer_id }, { status: 409 });
     const cd = chargeDate(user, cfg);
     const origin = new URL(req.url).origin;
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       line_items: [{ price: process.env.STRIPE_PRICE_ID, quantity: 1 }],
       client_reference_id: user.id,
-      customer: sub?.stripe_customer_id || undefined,
-      customer_email: sub?.stripe_customer_id ? undefined : user.email,
+      customer: customerId,
       payment_method_collection: 'always',
       subscription_data: { metadata: { user_id: user.id }, ...(cd ? { trial_end: Math.floor(cd.getTime() / 1000) } : {}) },
       metadata: { user_id: user.id, consent_at: new Date().toISOString() },
       locale: 'es',
       success_url: origin + '/?suscripcion=ok',
       cancel_url: origin + '/?suscripcion=cancelada',
-    }, { idempotencyKey: 'co-' + user.id + '-' + Math.floor(Date.now() / 60000) });
+    });
     return Response.json({ url: session.url });
   } catch (e) {
     console.error('checkout error', e?.type, e?.message);

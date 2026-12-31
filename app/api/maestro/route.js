@@ -24,7 +24,7 @@ export async function POST(req) {
   // Solo se aceptan tareas del juego; el prompt se construye aquí, nunca lo envía el cliente.
   const messages = buildTask(body?.task, body?.data);
   if (!messages) return Response.json({ code: 'bad_request', message: 'Petición no válida.' }, { status: 400 });
-  const limit = +(process.env.MAESTRO_DAILY_LIMIT || 25);
+  const limit = 25; // el límite real está dentro de reserve_maestro (Supabase); esto solo cubre la función antigua
   // Reserva el cupo personal y el global en una sola función atómica. Si aún no existe
   // reserve_maestro en Supabase, se usa la antigua bump_maestro (solo cupo personal).
   const reserve = async () => {

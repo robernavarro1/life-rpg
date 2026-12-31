@@ -169,7 +169,7 @@ export default function Home() {
       const { data, error } = await supabase().from('saves')
         .insert({ title: s.title || 'Partida importada', mode: s.mode, content: s.content, docs: s.docs || {} })
         .select('id').single();
-      if (error) { setMsg('No se pudo guardar la partida: ' + (error.message || error.code)); return; }
+      if (error) { setMsg(error.code === '42501' ? 'Tu prueba gratis ha terminado: suscríbete desde el menú para importar partidas.' : 'No se pudo guardar la partida. Inténtalo de nuevo.'); return; }
       router.push('/partida/' + data.id);
     } catch { setMsg('No se pudo leer el archivo. ¿Es el .json de la partida?'); }
   }

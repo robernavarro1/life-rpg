@@ -21,7 +21,7 @@ export default function NewGame() {
     const { data, error } = await supabase().from('saves')
       .insert({ title: 'Partida de ' + name.trim(), mode, content: starterContent(mode, name.trim()), docs: {} })
       .select('id').single();
-    if (error) { setErr('No se pudo crear la partida.'); setBusy(false); return; }
+    if (error) { setErr(error.code === '42501' ? 'Tu prueba gratis ha terminado: suscríbete desde el menú para crear partidas.' : 'No se pudo crear la partida.'); setBusy(false); return; }
     track('save_created', { mode });
     router.push('/partida/' + data.id);
   }

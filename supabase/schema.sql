@@ -39,7 +39,7 @@ begin
   returning n into total;
   return total;
 end $$;
-revoke all on function public.bump_maestro() from public;
+revoke all on function public.bump_maestro() from public, anon;
 grant execute on function public.bump_maestro() to authenticated;
 
 -- Permisos de la web (los proyectos nuevos de Supabase no los dan por defecto)
@@ -101,13 +101,10 @@ begin
   insert into maestro_usage(user_id, day, n) values (auth.uid(), current_date, 1)
   on conflict (user_id, day) do update set n = maestro_usage.n + 1 where maestro_usage.n < 25
   returning n into mine;
-  if mine is null then
-    update maestro_global set n = n - 1 where day = current_date;
-    raise exception 'user_limit';
-  end if;
+  if mine is null then raise exception 'user_limit'; end if;  -- el raise deshace también el +1 global
   return mine;
 end $$;
-revoke all on function public.reserve_maestro() from public;
+revoke all on function public.reserve_maestro() from public, anon;
 grant execute on function public.reserve_maestro() to authenticated;
 
 -- Límites de tamaño para que nadie llene la base de datos.
@@ -137,26 +134,28 @@ grant select on public.subscriptions to authenticated;
 create table if not exists public.app_config (
   id int primary key default 1 check (id = 1),
   billing_on boolean not null default false,
-  trial_days int not null default 14,
-  billing_start timestamptz
+  trial_days int not null default 14 check (trial_days > 0),
+  billing_start timestamptz,
+  keys_ok boolean not null default false  -- ponlo a true solo cuando las claves de Stripe estén en Vercel
 );
+alter table public.app_config add column if not exists keys_ok boolean not null default false;
 insert into public.app_config (id) values (1) on conflict do nothing;
 alter table public.app_config enable row level security;
 drop policy if exists "config_read" on public.app_config;
-create policy "config_read" on public.app_config for select to authenticated using (true);
-grant select on public.app_config to authenticated;
+create policy "config_read" on public.app_config for select to anon, authenticated using (true);
+grant select on public.app_config to anon, authenticated;
 
 -- ¿Puede este jugador guardar? Siempre puede leer (para descargar o borrar sus partidas).
 create or replace function public.can_play() returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce((
-    select not c.billing_on
+    select not (c.billing_on and c.keys_ok)
         or exists (select 1 from subscriptions s where s.user_id = auth.uid() and s.status in ('active','trialing','past_due'))
         or now() < greatest(u.created_at, coalesce(c.billing_start, u.created_at)) + make_interval(days => c.trial_days)
     from app_config c, auth.users u where c.id = 1 and u.id = auth.uid()
   ), true);
 $$;
-revoke all on function public.can_play() from public;
+revoke all on function public.can_play() from public, anon;
 grant execute on function public.can_play() to authenticated;
 
 drop policy if exists "saves_own" on public.saves;
