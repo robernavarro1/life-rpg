@@ -19,6 +19,7 @@ export default function Landing() {
       <h2 id="lp-h" className="lpH g">Convierte tus objetivos en un juego que sí terminas</h2>
       <p className="lpSub">Life RPG transforma lo que quieres conseguir en misiones diarias, con niveles, jefes y rachas. Gratis mientras está en fase de pruebas.</p>
       <a className="btn lpCta" href="#entrar">Empezar gratis</a>
+      <figure className="lpShot"><img src="/shot-mapa.webp" width="700" height="785" alt="Mapa del juego: tu personaje sale de casa y avanza por un camino con jefes que se derrotan completando misiones" loading="eager" /><figcaption className="small">Tu mapa: cada misión completada te acerca al siguiente jefe.</figcaption></figure>
       <ol className="lpSteps">
         {STEPS.map(([ic, t, d], i) => (
           <li key={t}><span className="lpIc"><Icon name={ic} size={22} /></span><span style={{ minWidth: 0 }}><b>{i + 1}. {t}</b><span className="small" style={{ display: 'block' }}>{d}</span></span></li>
