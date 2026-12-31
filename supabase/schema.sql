@@ -67,3 +67,13 @@ grant insert on public.events to authenticated;
 -- with f as (select user_id, min(at) first from events group by 1)
 -- select count(*) filter (where exists (select 1 from events e where e.user_id=f.user_id and e.at > f.first + interval '1 day')) * 100.0 / nullif(count(*),0) as pct
 -- from f where first between now() - interval '14 days' and now() - interval '7 days';
+
+-- Guardado atómico por claves (evita que dos dispositivos se pisen). La web lo usa si existe.
+create or replace function public.patch_save(p_id uuid, p_set jsonb, p_del text[])
+returns void language sql security invoker set search_path = '' as $$
+  update public.saves
+     set docs = (docs || p_set) - p_del, updated_at = now()
+   where id = p_id and user_id = auth.uid();
+$$;
+revoke all on function public.patch_save(uuid, jsonb, text[]) from public, anon;
+grant execute on function public.patch_save(uuid, jsonb, text[]) to authenticated;

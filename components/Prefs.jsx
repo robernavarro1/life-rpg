@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { getPrefs, setPrefs, applyPrefs } from '../lib/prefs';
+import { getPrefs, setPrefs, applyPrefs, loadStyleFonts } from '../lib/prefs';
 import { STYLES } from '../lib/design';
 
 // Aplica las preferencias al cargar cualquier pantalla.
@@ -49,7 +49,7 @@ export function StylePicker({ frame }) {
   if (!p) return null;
   const pick = v => {
     const n = setPrefs({ style: v }); setP(n);
-    try { const d = frame?.current?.contentDocument; if (d) d.documentElement.setAttribute('data-style', v); } catch {}
+    try { const d = frame?.current?.contentDocument; if (d) { d.documentElement.setAttribute('data-style', v); loadStyleFonts(d, v); } } catch {}
   };
   return (
     <label className="stylePick" title="Estilo visual">

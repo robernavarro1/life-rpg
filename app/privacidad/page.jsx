@@ -24,6 +24,7 @@ export default function Privacidad() {
       <ul>
         <li><b>Supabase</b>: guarda tu cuenta y tus partidas.</li>
         <li><b>Vercel</b>: aloja la web y mide visitas de forma agregada, sin cookies de publicidad.</li>
+        <li><b>Google Fonts</b>: sirve los tipos de letra; tu navegador le pide los archivos, como en la mayoría de webs.</li>
         <li><b>Anthropic</b>: solo si usas el Maestro. Lo que le escribes se envía para generar la respuesta.</li>
       </ul>
 
@@ -31,7 +32,7 @@ export default function Privacidad() {
       <p>Mientras tengas cuenta. Si eliminas tus partidas desaparecen de inmediato; si pides borrar la cuenta, eliminamos también tu email en un plazo máximo de 30 días.</p>
 
       <h2>Tus derechos</h2>
-      <p>Puedes descargar una copia de cada partida y eliminarla desde el menú, y borrar todas tus partidas desde Perfil. Para acceder, corregir u oponerte al uso de tus datos, o para borrar la cuenta por completo, escríbenos al email de arriba. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+      <p>Si al entrar desmarcas «Recordar este dispositivo», tu partida no se queda guardada en el navegador al cerrarlo. Puedes descargar una copia de cada partida y eliminarla desde el menú, y borrar todas tus partidas desde Perfil. Para acceder, corregir u oponerte al uso de tus datos, o para borrar la cuenta por completo, escríbenos al email de arriba. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
     </main>
   );
 }

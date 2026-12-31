@@ -16,9 +16,10 @@ export async function POST(req) {
   const RESTING = 'El Maestro está descansando ahora mismo. Puedes seguir jugando: usa «A mano» para forjar misiones y la autoevaluación en las pruebas.';
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ code: 'unavailable', message: RESTING }, { status: 503 });
   const limit = +(process.env.MAESTRO_DAILY_LIMIT || 25);
-  const today = new Date().toISOString().slice(0, 10);
-  const { data: row } = await sb.from('maestro_usage').select('n').eq('user_id', u.user.id).eq('day', today).maybeSingle();
-  if ((row?.n || 0) >= limit) return Response.json({ code: 'rate_limited', message: 'Has usado al Maestro muchas veces hoy. Vuelve mañana o usa «A mano».' }, { status: 429 });
+  // Reserva el cupo antes de llamar (suma atómica): peticiones en paralelo no pueden saltarse el límite.
+  const { data: used, error: be } = await sb.rpc('bump_maestro');
+  if (be) return Response.json({ code: 'unavailable', message: RESTING }, { status: 503 });
+  if (used > limit) return Response.json({ code: 'rate_limited', message: 'Has usado al Maestro muchas veces hoy. Vuelve mañana o usa «A mano».' }, { status: 429 });
   const body = await req.json().catch(() => null);
   const messages = Array.isArray(body?.messages) ? body.messages.slice(-8).filter(m => m && typeof m.content === 'string' && m.content.trim()).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content.slice(0, 6000) })) : null;
   if (!messages?.length) return Response.json({ code: 'bad_request', message: 'Mensaje vacío.' }, { status: 400 });
@@ -60,8 +61,6 @@ export async function POST(req) {
 
   let res = await call(messages);
   if (res.error) return Response.json({ code: res.error.code, message: res.error.message }, { status: res.error.code === 'rate_limited' ? 429 : 502 });
-  // Solo cuenta para el límite diario lo que de verdad ha respondido.
-  await sb.rpc('bump_maestro').then(() => {}, () => {});
   let json = parse(res.text);
   // Si pedían JSON y no llegó bien formado, se le pide una vez que lo corrija.
   if (body?.json && json == null) {

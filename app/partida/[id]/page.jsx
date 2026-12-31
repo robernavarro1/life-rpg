@@ -61,7 +61,7 @@ export default function Play() {
         <button className="btn sec" aria-label="Volver al menú" style={{ minHeight: 44, padding: '0 12px', flex: 'none' }} onClick={() => { bridgeRef.current?.flush(); router.push('/'); }}>☰<span className="hideSm"> Menú</span></button>
         <span className="g" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>{save && <Icon name={save.mode} />}{save && blendOf(save) ? <Icon name={blendOf(save)} /> : null}<span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{save?.title || 'Cargando…'}</span></span>
         <span className="hideSm"><StylePicker frame={frame} /></span>
-        <span className="small" role="status" aria-live="polite">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin conexión' : ''}</span>
+        <span className="small" role="status" aria-live="polite">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin conexión' : status === 'gone' ? '⚠ Partida eliminada' : ''}</span>
       </div>
       <iframe ref={frame} title="Partida" style={{ flex: 1, border: 0, width: '100%' }} />
     </div>

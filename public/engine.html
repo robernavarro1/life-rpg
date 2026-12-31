@@ -1,6 +1,6 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Chakra+Petch:wght@400;500;600;700&family=Exo+2:wght@400;500;600;700&family=Bitter:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f2f0f7,#0f0d1a);--panel:light-dark(#ffffff,#1a1730);--panel2:light-dark(#e9e6f3,#231f3d);
@@ -396,6 +396,12 @@ const R=window.__RPG__||{};const C=R.content||{};
 const B=C.B;
 const T={main:"Principal",side:"Secundaria",maint:"Mantenimiento",opp:"Oportunidad"};
 const M=C.M;
+// Normaliza el contenido de la partida: tipos seguros antes de pintar nada.
+(function(){const n=v=>Math.max(0,Math.min(1000,parseInt(v,10)||0)),hx=v=>/^#[0-9a-fA-F]{3,8}$/.test(String(v||""))?v:"#7d6aa8",id=v=>String(v||"").replace(/[^\w-]/g,"").slice(0,60);
+ if(Array.isArray(C.M))for(const m of C.M){m.id=id(m.id);m.xp=n(m.xp);m.req=(Array.isArray(m.req)?m.req:[]).map(id);m.acts=(Array.isArray(m.acts)?m.acts:[]).map(String)}
+ if(Array.isArray(C.B))for(const b of C.B){b.id=id(b.id);b.n=String(b.n||"")}
+ if(Array.isArray(C.LV))for(const l of C.LV){l.gate=(Array.isArray(l.gate)?l.gate:[]).map(g=>g==="x"?"x":id(g))}
+ if(Array.isArray(C.BOSS))for(const b of C.BOSS)if(b){b.c=hx(b.c);b.acc=hx(b.acc)}})();
 const LV=C.LV;const LVX=LV.map(l=>Array.isArray(l.gate)&&l.gate.includes("x"));
 const STATS=C.STATS;
 const STR=C.STR;
@@ -438,7 +444,7 @@ function renderHero(){
  $("xpBar").style.width=Math.round(100*(x-a)/(b-a))+"%";
  $("xpTxt").textContent=x+" / "+b+" XP · faltan "+(b-x)+" para el nivel "+(n+1);
  const g=nxt?nxt.gate.filter(id=>MM[id]):[];const dn=g.filter(isDone).length;
- $("chap").innerHTML=nxt?'Capítulo '+(l+1)+' del mapa · <b>'+esc(nxt.n)+'</b> — '+esc(nxt.d||"")+' ('+dn+'/'+g.length+' golpes finales)':'Has completado el mapa';
+ $("chap").innerHTML=nxt?'Capítulo '+(l+1)+' del mapa · <b>'+esc(nxt.n)+'</b> — '+esc(nxt.d||"")+(g.length?' ('+dn+'/'+g.length+' golpes finales)':''):'Has completado el mapa';
  if(window._plv!=null&&n>window._plv&&performance.now()>5000)setTimeout(()=>toast("🎉 ¡Nivel "+n+"! Ahora eres "+rank(n)),300);window._plv=n;
  renderHud();
  renderMap();
@@ -475,7 +481,7 @@ function renderHud(){
   $("hudTg").onclick=e=>{e.stopPropagation();try{localStorage.setItem("hudCol",col?"0":"1")}catch(_){}renderHud()};
   $("nextBox").innerHTML='📌 Fijadas: '+ps.map(id=>'<b>'+esc(MM[id].n)+'</b>').join(" · ")+'<div class="small">'+focusUsed()+'/4 de foco usado</div>';$("nextBox").onclick=()=>openM(ps[0]);
  }else if(rec){
-  $("hud").innerHTML='<div class="hudIn sug"><div class="hudRow"><span class="hudIc">⚑</span><div style="flex:1;cursor:pointer;min-width:0" data-m="'+rec.id+'"><div class="hudT">Sin misiones fijadas</div><div class="hudN">Recomendada por prioridad: '+esc(rec.n)+'</div></div><button class="btn" data-pin="'+rec.id+'" style="min-height:40px">Fijar</button></div></div>';
+  $("hud").innerHTML='<div class="hudIn sug"><div class="hudRow"><span class="hudIc">⚑</span><div style="flex:1;cursor:pointer;min-width:0" data-m="'+esc(rec.id)+'"><div class="hudT">Sin misiones fijadas</div><div class="hudN">Recomendada por prioridad: '+esc(rec.n)+'</div></div><button class="btn" data-pin="'+rec.id+'" style="min-height:40px">Fijar</button></div></div>';
   $("nextBox").innerHTML='Recomendada: <b>'+esc(rec.n)+'</b><div class="small">Pulsa para verla y fijarla</div>';$("nextBox").onclick=()=>openM(rec.id);
  }else{$("hud").innerHTML="";$("nextBox").textContent="Todo completado por ahora."}
  $("nextBox").style.cursor="pointer";
@@ -507,7 +513,7 @@ function renderAch(){
  const s={crit:Object.keys(S.quiz).some(id=>QUIZ[id]&&S.quiz[id].mode!=="auto"&&best(id)>=90),qp:Object.keys(S.quiz).filter(id=>QUIZ[id]&&S.quiz[id].pass).length,n:Object.keys(S.done).length,d:S.done,nw:S.fin?nw():-1,streak:streak(),br:new Set(Object.keys(S.done).map(id=>MM[id]&&MM[id].b)).size,lv:level(),xp:xp(),save:+((S.fin||{}).save)||0,forged:Object.keys(S.custom||{}).length};
  $("achs").innerHTML=ACH.map(a=>'<div class="a '+(a[2](s)?"":"lk")+'"><b>'+(a[2](s)?"🏆 ":"🔒 ")+a[0]+'</b><span class="small">'+a[1]+'</span></div>').join("");
 }
-function render(){if(!$("hud"))return;renderHero();renderPersonaje();renderTree();renderQuests();renderFin();renderHab();renderCal();renderAch()}
+function render(){if(!$("hud"))return;try{rebuildGates()}catch(e){}renderHero();renderPersonaje();renderTree();renderQuests();renderFin();renderHab();renderCal();renderAch()}
 
 const tier=v=>v==null?null:v>=90?{n:"¡Golpe crítico!",st:3,c:"#ffd84a",d:"Dominio total. El jefe se tambalea."}:v>=70?{n:"Golpe certero",st:2,c:"#2fe0c0",d:"Buen golpe: entiendes lo esencial."}:v>=50?{n:"Golpe rozado",st:1,c:"#ff9f43",d:"Suficiente para avanzar, pero el jefe sigue en pie."}:{n:"Fallo",st:0,c:"#ff5a5a",d:"El ataque no llega. Revisa las pistas y vuelve a intentarlo."};
 const best=id=>{const q=S.quiz[id];return q?(q.best??q.score??(q.pass?50:0)):0};
@@ -532,9 +538,9 @@ const debounce={};const later=(k,f,ms)=>{clearTimeout(debounce[k]);debounce[k]=s
 function openM(id,keep){
  const m=MM[id],st=status(m),q=QUIZ[id],qs=S.quiz[id]||{},sp=S.steps[id]||{},pr=PRIO[id]||[99,""],pl=PL(pr[0]);
  const sc=keep?$("sheet").scrollTop:0,ns=m.acts.length,ds=stepsDone(id),pinned=isPinned(id);
- let h='<div class="row" style="justify-content:space-between"><span class="small">'+T[m.t]+' · '+B.find(b=>b.id===m.b).n+'</span><button class="btn sec" id="xClose">Cerrar</button></div>'+
+ let h='<div class="row" style="justify-content:space-between"><span class="small">'+esc(T[m.t]||"")+' · '+esc((B.find(b=>b.id===m.b)||{}).n||"")+'</span><button class="btn sec" id="xClose">Cerrar</button></div>'+
  '<h3 class="g" id="mTitle">'+esc(m.n)+'</h3>'+
- '<div class="row"><span class="pr pr-'+pl[1]+'">#'+pr[0]+' · Prioridad '+pl[0].toLowerCase()+'</span>'+(st!=="done"?'<button class="btn '+(pinned?"":"sec")+' pinB" data-pin="'+id+'">'+(pinned?"📌 Fijada":"📌 Fijar misión")+'</button>':'')+'</div>'+
+ '<div class="row"><span class="pr pr-'+pl[1]+'">#'+pr[0]+' · Prioridad '+pl[0].toLowerCase()+'</span>'+(st!=="done"?'<button class="btn '+(pinned?"":"sec")+' pinB" data-pin="'+esc(id)+'">'+(pinned?"📌 Fijada":"📌 Fijar misión")+'</button>':'')+'</div>'+
  '<p style="margin:12px 0 4px">'+esc(m.goal)+'</p><p class="small" style="margin:0">'+esc(pr[1])+'</p>'+
  '<h4 class="sh">Pasos · '+ds+'/'+ns+'</h4><div class="bar" style="height:8px;margin-bottom:8px"><i style="width:'+(100*ds/ns)+'%"></i></div>'+
  stepsHtml(m,sp,st);
@@ -702,7 +708,10 @@ async function setPin(id){
 /* ===== Forja de misiones (misiones creadas por el jugador) ===== */
 function rebuildGates(){
  if(!LVX.some(Boolean))return;
- const cs=M.filter(m=>m.custom).sort((a,b)=>String(a.created||"").localeCompare(String(b.created||""))||(a.prio||99)-(b.prio||99)||String(a.id).localeCompare(String(b.id)));
+ const own=M.filter(m=>m.custom);
+ const done=own.filter(m=>isDone(m.id)).sort((a,b)=>String(S.done[a.id]).localeCompare(String(S.done[b.id]))||String(a.id).localeCompare(String(b.id)));
+ const todo=own.filter(m=>!isDone(m.id)).sort((a,b)=>(prioOf(a.id)-prioOf(b.id))||String(a.id).localeCompare(String(b.id)));
+ const cs=done.concat(todo);
  let k=0;
  for(let i=1;i<LV.length;i++){if(!LVX[i])continue;k++;LV[i].gate=cs.length>=k?cs.slice(0,k).map(m=>m.id):["x"];LV[i].d=LV[i].gate[0]!=="x"?(k===1?"Completa tu primera misión":"Completa "+k+" de tus misiones"):(MM.q0&&!isDone("q0")?"Se revela al completar «El primer espejo»":"Forja una misión más para revelarlo")}
  C.fogText=MM.q0&&!isDone("q0")?"Completa «El primer espejo» para revelarlo":"Forja una misión más para revelarlo";
@@ -714,7 +723,8 @@ function applyCustom(){
   if(!m||!m.id||MM[m.id])continue;
   const stages=Array.isArray(m.stages)&&m.stages.length?m.stages.map(s=>({n:String(s.n||"Etapa"),acts:(s.acts||[]).map(String).filter(x=>x.trim())})).filter(s=>s.acts.length):null;
   let acts=stages?stages.flatMap(s=>s.acts):(Array.isArray(m.acts)?m.acts:[]).map(String).filter(x=>x.trim());
-  const mm={...m,custom:true,req:[],stages,acts:acts.length?acts:["Dar el primer paso."]};
+  const mm={...m,id:String(m.id).replace(/[^\w-]/g,"").slice(0,60),xp:Math.max(0,Math.min(1000,parseInt(m.xp,10)||0)),b:B.some(x=>x.id===m.b)?m.b:(B[0]||{}).id,t:T[m.t]?m.t:"side",custom:true,req:[],stages,acts:acts.length?acts:["Dar el primer paso."]};
+  if(!mm.id)continue;
   M.push(mm);MM[mm.id]=mm;PRIO[mm.id]=[mm.prio||12,mm.prioWhy||"Misión forjada por ti."];
  }
  rebuildGates();
@@ -865,8 +875,9 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 
 /* storage: db when available, localStorage otherwise */
 const LS="liferpg-"+(R.saveId||"local");
-const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-try{const o=JSON.parse(localStorage.getItem(LS)||"null");if(o){Object.assign(S,o);if(!Array.isArray(S.pins))S.pins=o.pin?[o.pin]:[];delete S.pin}}catch(e){}
+const LSTORE=(()=>{try{return localStorage.getItem("rpg-remember")==="0"?sessionStorage:localStorage}catch(e){return null}})();
+const lsSave=()=>{try{LSTORE&&LSTORE.setItem(LS,JSON.stringify(S))}catch(e){}};
+try{const o=JSON.parse((LSTORE&&LSTORE.getItem(LS))||"null");if(o){Object.assign(S,o);if(!Array.isArray(S.pins))S.pins=o.pin?[o.pin]:[];delete S.pin}}catch(e){}
 try{applyCustom()}catch(e){}
 function msg(t){$("sync").textContent=t}
 async function setDone(id,on){
@@ -1070,7 +1081,7 @@ const SL={won:"Derrotado",open:"¡Combate disponible!",lock:"Bloqueado",fog:"Por
 function renderMap(){
  const l=level();
  $("bossNodes").innerHTML=PTS.slice(1).map((p,k)=>{const i=k+1,st=bstate(i),ring=st==="won"?"#2fe0c0":st==="open"?"#ff5a3c":"#7d77a0";
-  return '<g class="bn" data-b="'+i+'" tabindex="0" role="button" aria-label="Jefe '+i+': '+(st==="fog"||st==="lock"?"bloqueado":BOSS[i].n)+'" transform="translate('+p[0]+' '+p[1]+')">'+
+  return '<g class="bn" data-b="'+i+'" tabindex="0" role="button" aria-label="Jefe '+i+': '+(st==="fog"||st==="lock"?"bloqueado":esc(BOSS[i].n))+'" transform="translate('+p[0]+' '+p[1]+')">'+
   '<ellipse cy="26" rx="34" ry="9" fill="#000" opacity=".25"/>'+(st==="open"?'<circle r="40" fill="none" stroke="#ff5a3c" stroke-width="4" class="pulse"/>':'')+
   '<circle r="32" style="fill:var(--dk2)" class="ring" stroke="'+ring+'" stroke-width="5"/>'+
   '<g transform="scale(.4) translate(0 6)">'+bossArt(i,st==="won"||st==="open"?"":"sil")+'</g>'+
@@ -1129,8 +1140,13 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 addEventListener("hashchange",()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
 $("avMini").onclick=openAvatar;$("avOpen").onclick=openAvatar;$("avBg").onclick=e=>{if(e.target.id==="avBg")closeAvatar()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("avBg").hidden)closeAvatar()});
+// Devolver el foco al elemento que abrió cada panel al cerrarlo.
+{const DLG=["lvlUp","strike","avBg","bossBg","sheetBg"];let lastOut=null;
+ document.addEventListener("focusin",e=>{if(!DLG.some(d=>$(d)&&$(d).contains(e.target)))lastOut=e.target});
+ const mo=new MutationObserver(ms=>{for(const m of ms)if(m.target.hidden&&lastOut&&document.contains(lastOut)&&!DLG.some(d=>$(d)&&!$(d).hidden))try{lastOut.focus()}catch(_){}});
+ DLG.forEach(d=>$(d)&&mo.observe($(d),{attributes:true,attributeFilter:["hidden"]}))}
 // Mantener el foco dentro del panel abierto y cerrarlo con Escape.
-document.addEventListener("keydown",e=>{const open=["avBg","bossBg","sheetBg"].map($).find(x=>x&&!x.hidden);if(!open)return;
+document.addEventListener("keydown",e=>{const open=["lvlUp","strike","avBg","bossBg","sheetBg"].map($).find(x=>x&&!x.hidden);if(!open)return;
  if(e.key==="Escape"){if(open.id==="sheetBg")closeM();else if(open.id==="bossBg")closeBoss();return}
  if(e.key!=="Tab")return;const f=[...open.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select,a[href],[tabindex="0"]')].filter(x=>x.offsetParent!==null);if(!f.length)return;
  const first=f[0],last=f[f.length-1];if(!open.contains(document.activeElement)){e.preventDefault();first.focus()}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
