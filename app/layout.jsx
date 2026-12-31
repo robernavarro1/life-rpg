@@ -7,7 +7,7 @@ export const metadata = {
   metadataBase: new URL('https://life-rpg-seven-chi.vercel.app'),
   alternates: { canonical: '/' },
   title: 'Life RPG · Convierte tus objetivos en un juego',
-  description: 'Convierte tu vida real en un juego de rol: un cuestionario sobre tus objetivos, misiones diarias, jefes, niveles y rachas. Gratis en fase de pruebas.',
+  description: 'Convierte tu vida real en un juego de rol: un cuestionario sobre tus objetivos, misiones diarias, jefes, capítulos y rachas. Gratis en fase de pruebas.',
   openGraph: { title: 'Life RPG · Convierte tus objetivos en un juego', description: 'Misiones diarias, jefes, niveles y rachas a partir de tus objetivos reales.', url: '/', siteName: 'Life RPG', locale: 'es_ES', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Life RPG' }] },
   twitter: { card: 'summary_large_image', title: 'Life RPG', description: 'Convierte tus objetivos en un juego que sí terminas.', images: ['/og.png'] },
   manifest: '/manifest.json',

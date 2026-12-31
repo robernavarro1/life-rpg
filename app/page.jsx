@@ -111,11 +111,15 @@ export default function Home() {
       .then(({ data, error }) => { if (error) setLoadError(true); else setSaves(data || []); }, () => setLoadError(true));
   }
   const [delId, setDelId] = useState(null), [delBusy, setDelBusy] = useState(false), [delMsg, setDelMsg] = useState('');
+  function forgetLocal(id) {
+    try { for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k === 'liferpg-' + id || k === 'liferpg-pending-' + id || k === 'liferpg-q0-' + id) st.removeItem(k); } catch {}
+  }
   async function removeSave(id) {
     setDelBusy(true);
     const { error } = await supabase().from('saves').delete().eq('id', id);
     setDelBusy(false); setDelId(null);
     if (error) { setDelMsg('No se pudo eliminar: ' + (error.message || error.code)); return; }
+    forgetLocal(id);
     setSaves(x => x.filter(v => v.id !== id)); setDelMsg('Partida eliminada.');
   }
   const [view, setView] = useState('menu');
@@ -145,12 +149,12 @@ export default function Home() {
   async function deleteAll() {
     const { error } = await supabase().from('saves').delete().not('id', 'is', null);
     if (error) { setMsg('No se pudieron borrar tus partidas. Inténtalo de nuevo.'); return; }
-    await signOut();
+    await signOut(true);
   }
-  async function signOut() {
+  async function signOut(force = false) {
     try {
       const pend = [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(k => k.startsWith('liferpg-pending-'));
-      if (pend.length && !confirmOut) { setConfirmOut(true); setMsg('Tienes cambios de una partida sin sincronizar. Abre la partida con conexión para guardarlos, o pulsa otra vez «Cerrar sesión» para descartarlos.'); return; }
+      if (pend.length && !confirmOut && force !== true) { setConfirmOut(true); setMsg('Tienes cambios de una partida sin sincronizar. Abre la partida con conexión para guardarlos, o pulsa otra vez «Cerrar sesión» para descartarlos.'); return; }
       for (const st of [localStorage, sessionStorage]) for (const k of Object.keys(st)) if (k.startsWith('liferpg-') || k === 'rpg-visit') st.removeItem(k);
     } catch {}
     await supabase().auth.signOut();
@@ -235,7 +239,7 @@ export default function Home() {
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={e => e.target.files[0] && importSave(e.target.files[0])} />
             <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
               <button className="btn sec" onClick={() => fileRef.current.click()}><Icon name="upload" /> Importar partida</button>
-              <button className="btn sec" onClick={signOut}>Cerrar sesión</button>
+              <button className="btn sec" onClick={() => signOut()}>Cerrar sesión</button>
               {!wipe ? <button className="btn sec" onClick={() => setWipe(true)}>Borrar todas mis partidas</button> : (
                 <div className="delConfirm" role="alertdialog" aria-labelledby="wipeT">
                   <b id="wipeT">¿Borrar todas tus partidas?</b>

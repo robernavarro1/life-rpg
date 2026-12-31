@@ -64,8 +64,10 @@ export default function Play() {
         <button className="btn sec" aria-label="Volver al menú" style={{ minHeight: 44, padding: '0 12px', flex: 'none' }} onClick={() => { bridgeRef.current?.flush(); router.push('/'); }}>☰<span className="hideSm"> Menú</span></button>
         <span className="g" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>{save && <Icon name={save.mode} />}{save && blendOf(save) ? <Icon name={blendOf(save)} /> : null}<span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{save?.title || 'Cargando…'}</span></span>
         <span className="hideSm"><StylePicker frame={frame} /></span>
-        <span className="small" role="status" aria-live="polite">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin conexión' : status === 'gone' ? '⚠ Partida eliminada' : ''}</span>
+        <span className="small" role="status" aria-live="polite">{status === 'saving' ? 'Guardando…' : status === 'saved' ? '✓ Guardado' : status === 'error' ? '⚠ Sin conexión' : status === 'gone' ? '⚠ Partida eliminada' : status === 'toobig' ? '⚠ Partida demasiado grande' : ''}</span>
       </div>
+      {status === 'gone' && <div role="alertdialog" aria-labelledby="goneT" style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.55)', padding: 16 }}><div className="card" style={{ maxWidth: 420 }}><h2 id="goneT" className="g" style={{ fontSize: 22 }}>Esta partida se ha eliminado</h2><p className="small">Se borró desde otro dispositivo o sesión, así que lo que hagas aquí ya no se guarda.</p><button className="btn" autoFocus onClick={() => router.push('/')}>Volver al menú</button></div></div>}
+      {status === 'toobig' && <div className="err" role="alert" style={{ padding: '8px 16px' }}>Tu partida ha llegado al tamaño máximo y no se puede guardar más. Descarga una copia desde «Continuar» y borra notas o misiones antiguas.</div>}
       <iframe ref={frame} title="Partida" style={{ flex: 1, border: 0, width: '100%' }} />
     </div>
   );

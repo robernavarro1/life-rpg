@@ -83,20 +83,26 @@ end $$;
 revoke all on function public.patch_save(uuid, jsonb, text[]) from public, anon;
 grant execute on function public.patch_save(uuid, jsonb, text[]) to authenticated;
 
--- Tope global diario del Maestro (protege la factura aunque haya muchas cuentas).
+-- Tope global diario del Maestro: se reserva junto al cupo personal en una sola función,
+-- y no hay ninguna función pública que permita sumar al contador global por separado.
 create table if not exists public.maestro_global (day date primary key default current_date, n int not null default 0);
 alter table public.maestro_global enable row level security;
-create or replace function public.bump_maestro_global() returns int
+drop function if exists public.bump_maestro_global();
+create or replace function public.reserve_maestro(p_global_limit int) returns int
 language plpgsql security definer set search_path = public as $$
-declare total int;
+declare mine int; total int;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  select n into total from maestro_global where day = current_date;
+  if coalesce(total, 0) >= greatest(p_global_limit, 1) then raise exception 'global_limit'; end if;
+  insert into maestro_usage(user_id, day, n) values (auth.uid(), current_date, 1)
+  on conflict (user_id, day) do update set n = maestro_usage.n + 1 returning n into mine;
   insert into maestro_global(day, n) values (current_date, 1)
-  on conflict (day) do update set n = maestro_global.n + 1 returning n into total;
-  return total;
+  on conflict (day) do update set n = maestro_global.n + 1;
+  return mine;
 end $$;
-revoke all on function public.bump_maestro_global() from public;
-grant execute on function public.bump_maestro_global() to authenticated;
+revoke all on function public.reserve_maestro(int) from public;
+grant execute on function public.reserve_maestro(int) to authenticated;
 
 -- Límites de tamaño para que nadie llene la base de datos.
 alter table public.saves drop constraint if exists saves_docs_size;

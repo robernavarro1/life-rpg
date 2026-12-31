@@ -385,7 +385,7 @@ textarea:focus-visible{outline:3px solid var(--xp);outline-offset:1px}
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="strike" id="strike" hidden role="dialog" aria-modal="true" aria-label="Resultado del ataque"></div>
-<div class="lvlUp" id="lvlUp" hidden role="dialog" aria-modal="true"></div>
+<div class="lvlUp" id="lvlUp" hidden role="dialog" aria-modal="true" aria-labelledby="lvlUpT"></div>
 <div class="bossBg" id="bossBg" hidden><div class="boss" role="dialog" aria-modal="true" aria-labelledby="bTitle" id="boss"></div></div>
 <div class="bossBg" id="avBg" hidden><div class="boss avCard" role="dialog" aria-modal="true" aria-labelledby="avT" id="av"></div></div>
 <div class="sheetBg" id="sheetBg" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="sheet"></div></div>
@@ -402,7 +402,7 @@ const M=C.M;
  if(Array.isArray(C.B))for(const b of C.B){b.id=id(b.id);b.n=String(b.n||"")}
  if(Array.isArray(C.LV))for(const l of C.LV){l.gate=(Array.isArray(l.gate)?l.gate:[]).map(g=>g==="x"?"x":id(g))}
  if(Array.isArray(C.BOSS))for(const b of C.BOSS)if(b){b.c=hx(b.c);b.acc=hx(b.acc)}
- if(C.QUIZ&&typeof C.QUIZ==="object")for(const k of Object.keys(C.QUIZ)){const q=C.QUIZ[k];if(!q||typeof q.q!=="string"||!Array.isArray(q.k))delete C.QUIZ[k];else q.k=q.k.map(String)}else C.QUIZ={};
+ if(C.QUIZ&&typeof C.QUIZ==="object")for(const k of Object.keys(C.QUIZ)){const q=C.QUIZ[k];if(!q||typeof q.q!=="string"||!Array.isArray(q.k)||!q.k.length)delete C.QUIZ[k];else q.k=q.k.map(String)}else C.QUIZ={};
  if(!Array.isArray(C.HAB))C.HAB=[];if(!Array.isArray(C.STATS))C.STATS=[];if(!C.PRIO||typeof C.PRIO!=="object")C.PRIO={};})();
 const LV=C.LV;const LVX=LV.map(l=>Array.isArray(l.gate)&&l.gate.includes("x"));
 const STATS=C.STATS;
@@ -553,7 +553,7 @@ function openM(id,keep){
   h+='<div class="wis"><div class="wisTop"><svg viewBox="-70 -70 140 140" class="wisBoss" aria-hidden="true"><g class="floaty">'+bossArt(gi,bstate(gi)==="lock"||bstate(gi)==="fog"?"sil":"")+'</g></svg><div style="flex:1"><h4 class="sh" style="margin:0">🧠 Prueba de sabiduría</h4><div class="stars big" aria-label="'+stn+' de 3 estrellas">'+starStr(stn)+'</div>'+
   '<div class="small">'+(pass?(stn===3?"Dominada. Daño máximo infligido.":"Superada: puedes completar la misión. Vuelve a atacar cuando quieras para subir estrellas (+10 XP cada una)."):"Necesitas al menos 50 de daño para superarla.")+'</div>'+
   '<div class="hp sm"><i style="width:'+hp+'%"></i></div><div class="small">Vida del guardián: '+hp+'/100'+(bs?' · mejor golpe: '+bs:'')+'</div></div></div><p style="margin:10px 0 2px">'+esc(q.q)+'</p><p class="small" style="margin:0 0 8px">Daño: cada idea clave cuenta por igual (hasta 90) y la claridad con tus propios ejemplos suma hasta 10. 50 para superarla · 70 ★★ · 90 ★★★</p>'+
-  '<label for="qa">Tu explicación, con tus palabras</label><textarea id="qa" rows="5" '+(st==="lk"?"disabled":"")+' placeholder="Explícalo como se lo contarías a un amigo…">'+esc(qs.text||"")+'</textarea>'+
+  '<label for="qa">Tu explicación, con tus palabras</label><textarea id="qa" rows="5" maxlength="2500" '+(st==="lk"?"disabled":"")+' placeholder="Explícalo como se lo contarías a un amigo…">'+esc(qs.text||"")+'</textarea>'+
   (qs.fb?'<div class="fb '+(pass?"ok":"ko")+'"><b>'+(qs.mode==="auto"?"Autoevaluación":"Último ataque · "+(tier(qs.score)?tier(qs.score).n+" · "+esc(qs.score)+" de daño":""))+'</b><p style="margin:4px 0 0">'+esc(qs.fb)+'</p>'+(qs.missing&&qs.missing.length&&!pass?'<ul>'+qs.missing.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'')+'</div>':'');
   if(selfMode[id]){h+='<div class="fb"><b>¿Tu explicación cubre estas ideas?</b>'+q.k.map((k,i)=>'<label class="chk"><input type="checkbox" class="selfk" data-i="'+i+'"> '+esc(k)+'</label>').join("")+'<button class="btn sec" id="selfOk" disabled style="margin-top:8px">Las cubre todas: superada</button></div>'}
   else if(st!=="lk")h+='<div class="row" style="margin-top:8px"><button class="btn" id="qSend">'+(pass?(stn===3?"⚔️ Volver a atacar":"⚔️ Atacar de nuevo para subir estrellas"):"⚔️ Atacar: entregar al Maestro")+'</button><button class="btn sec" id="qHint">Ver pistas</button></div><div id="hint" hidden class="small" style="margin-top:8px">Ideas clave: '+q.k.map(esc).join(" · ")+'</div>';
@@ -673,7 +673,7 @@ async function grade(id){
   S.quiz[id]={text,score:sc,best:nb,pass:nb>=50,fb:String(r.feedback||""),missing:Array.isArray(r.missing)?r.missing.slice(0,4).map(String):[],mode:"maestro",at:today()};
   put("quiz/"+id,S.quiz[id]);render();openM(id,true);strike(id,pb,sc,nb);
  }catch(e){
-  if(e&&(e.code==="not_granted"||e.code==="unavailable"||e.code==="unsupported")){selfMode[id]=true;openM(id,true);toast((e.message?e.message+" ":"")+"Mientras, autoevalúate con las ideas clave.")}
+  if(e&&(e.code==="not_granted"||e.code==="unavailable"||e.code==="unsupported"||e.code==="bad_request"||e.code==="bad_json")){selfMode[id]=true;openM(id,true);toast((e.message?e.message+" ":"")+"Mientras, autoevalúate con las ideas clave.")}
   else{toast(e&&e.code==="rate_limited"?"El Maestro está ocupado: prueba en un rato.":"No se pudo corregir ahora: inténtalo de nuevo.");openM(id,true)}
  }
 }
@@ -697,7 +697,7 @@ function strike(id,pb,sc,nb){
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;$("toasts").appendChild(d);setTimeout(()=>d.remove(),3200)}
 function levelUp(l){
  const b=BOSS[l];
- $("lvlUp").innerHTML='<div class="lvlCard"><div class="small" style="color:var(--dkm)">'+(b?"Jefe derrotado: "+esc(b.n):"")+'</div><div class="lvlBig g">¡CAPÍTULO '+l+'!</div><div class="g" style="font-size:24px">'+esc(LV[l].n)+'</div><p style="color:var(--dkm)">Tu personaje avanza hasta el siguiente checkpoint del mapa.</p><button class="btn" id="lvlOk">Continuar</button></div>';
+ $("lvlUp").innerHTML='<div class="lvlCard"><div class="small" style="color:var(--dkm)">'+(b?"Jefe derrotado: "+esc(b.n):"")+'</div><div class="lvlBig g" id="lvlUpT">¡CAPÍTULO '+l+'!</div><div class="g" style="font-size:24px">'+esc(LV[l].n)+'</div><p style="color:var(--dkm)">Tu personaje avanza hasta el siguiente checkpoint del mapa.</p><button class="btn" id="lvlOk">Continuar</button></div>';
  $("lvlUp").hidden=false;$("lvlOk").focus();$("lvlOk").onclick=()=>{$("lvlUp").hidden=true;scrollTo({top:0,behavior:"smooth"})};
 }
 async function setPin(id){
