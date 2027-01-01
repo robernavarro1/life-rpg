@@ -12,6 +12,14 @@ import { useSession } from '../lib/useSession';
 import { MODES } from '../lib/modes';
 
 // Comprueba la forma de una partida importada antes de guardarla (tipos y tamaños).
+function ago(d) {
+  const m = Math.round((Date.now() - new Date(d).getTime()) / 60000);
+  if (m < 2) return 'ahora mismo';
+  if (m < 60) return 'hace ' + m + ' min';
+  const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + ' h';
+  const dd = Math.round(h / 24); return dd === 1 ? 'ayer' : 'hace ' + dd + ' días';
+}
+
 function validSave(s) {
   const str = (v, max) => typeof v === 'string' && v.length <= max;
   const c = s?.content;
@@ -177,22 +185,31 @@ export default function Home() {
   return (
     <main className="hero">
       <div className="wrap">
-        <div className="small eyebrow">Tu vida, tu mundo, tus misiones</div>
-        <h1 className="title g">Life RPG</h1>
+        <div className="brandRow"><svg className="brandIc" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#211C17"/><path d="M256 104l44 102 110 10-83 73 25 108-96-57-96 57 25-108-83-73 110-10z" fill="#D4B062"/></svg><span className="small eyebrow">Tu vida, tu mundo, tus misiones</span></div>
+        <h1 className={'title g' + (session ? ' titleSm' : '')}>Life RPG</h1>
         {!session && <Landing />}
         {!session ? <div id="entrar" className="entrar"><h2 className="g" style={{ fontSize: 22, margin: '0 0 12px' }}>Entra o crea tu cuenta</h2>{session === undefined ? <p className="small" role="status">Comprobando tu sesión…</p> : <Login />}<p className="small" style={{ marginTop: 12 }}>Con el enlace por email no necesitas contraseña: si no tienes cuenta, se crea al entrar. Otros jugadores no pueden ver tus partidas. <a href="/privacidad">Privacidad</a> · <a href="/condiciones">Condiciones</a>.</p></div> : view === 'menu' ? (
           <div className="menu">
             <PlanCard a={acc} />
-            <button className="btn" disabled={acc?.state === 'expired'} onClick={() => router.push('/nueva')}><Icon name="plus" /> Nueva partida</button>
+            {saves?.length > 0 && (() => { const last = saves[0]; return (
+              <div className="resume">
+                <span className="resumeIc"><Icon name={last.mode} /></span>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="small">Seguir jugando · {ago(last.updated_at)}</div>
+                  <b className="resumeT">{last.title}</b>
+                </div>
+                <button className="btn" onClick={() => router.push('/partida/' + last.id)}><Icon name="play" /> Jugar</button>
+              </div>); })()}
+            <button className={saves?.length ? 'btn sec' : 'btn'} disabled={acc?.state === 'expired'} onClick={() => router.push('/nueva')}><Icon name="plus" /> Nueva partida</button>
             {loadError && <div className="err" role="alert">No hemos podido cargar tus partidas. Tus datos siguen guardados. <button className="btn sec" style={{ minHeight: 36, marginLeft: 6 }} onClick={loadSaves}>Reintentar</button></div>}
             <button className="btn sec" disabled={!saves?.length} onClick={() => setView('continue')}>
-              <Icon name="play" /> Continuar{saves === null ? (loadError ? '' : ' (cargando…)') : saves.length ? '' : ' (sin partidas)'}
+              <Icon name="list" /> {saves === null ? (loadError ? 'Mis partidas' : 'Cargando partidas…') : saves.length ? `Mis partidas (${saves.length})` : 'Mis partidas (ninguna aún)'}
             </button>
             <button className="btn sec" onClick={() => setView('profile')}><Icon name="user" /> Perfil</button>
             <div className="homeReco">
               <h2 className="g">¿Qué te apetece jugar hoy?</h2>
               <p className="small" style={{ margin: '6px 0 0' }}>Cuéntanos qué buscas y te recomendaremos la mejor experiencia de juego. Incluso podemos combinar varios modos para ti.</p>
-              <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={() => router.push('/recomendador')}><Icon name="compass" /> Encontrar mi modo de juego</button>
+              <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={() => router.push('/recomendador')}><Icon name="compass" /> Encontrar mi modo</button>
 
               {session.user.user_metadata?.plan && (() => { const pl = session.user.user_metadata.plan; return (
                 <div className="small" style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--line)' }}>

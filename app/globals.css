@@ -125,3 +125,12 @@ input[type=password]{width:100%;font:16px var(--fb);min-height:48px;padding:10px
 .lpShot{margin:22px 0 0}.lpShot img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.08)}.lpShot figcaption{margin-top:8px;text-align:center}
 @media(min-width:900px){.landing{max-width:980px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:40px;align-items:start}.landing>.lpShot{grid-column:2;grid-row:1/span 4;margin-top:0}.landing>*{grid-column:1}}
 .planCard{text-align:left;padding:16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:grid;gap:8px}.planCard.expired{border-color:var(--bad)}.planCard p{margin:0}
+
+/* Menú con sesión */
+.menu{width:min(420px,100%)}
+.homeReco,.installCard{max-width:420px}
+.resume{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;text-align:left;background:linear-gradient(135deg,color-mix(in oklab,var(--acc) 14%,var(--panel)),var(--panel));border:1px solid color-mix(in oklab,var(--acc) 30%,var(--line))}
+.resumeIc{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--panel);color:var(--acc);border:1px solid var(--line)}
+.resumeT{display:block;font:600 17px var(--fd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .resume .btn{width:auto;min-height:46px;font-size:16px;padding:0 16px;flex:none}
+.brandRow{display:inline-flex;align-items:center;gap:8px}.brandIc{width:26px;height:26px;flex:none}.titleSm{font-size:clamp(40px,8vw,64px)}
