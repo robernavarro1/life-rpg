@@ -273,6 +273,33 @@ textarea:focus-visible{outline:3px solid var(--xp);outline-offset:1px}
 @media(prefers-reduced-motion:reduce){.dots i{animation:none}}
 .lbl{font:600 14px var(--fd);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
 .q0q{font:600 20px/1.3 var(--fd);margin:0 0 6px}.q0cta{margin:14px 0;padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}.q0list{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}.q0list li{padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}#q0g,#q0k{width:100%;font:16px var(--fb);min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin-top:4px}
+
+.sideCol{display:grid;gap:16px;min-width:0}
+.todayCard h3{font:600 18px var(--fd);margin:0 0 12px}
+.todayGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.todayGrid div{padding:12px 10px;border-radius:14px;background:var(--panel2);text-align:center;display:grid;gap:2px}
+.todayGrid b{font:700 24px var(--fd);color:var(--ink)}.todayGrid span{font-size:12px;color:var(--mute)}
+.ring{--p:0;width:100%;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.ring i{display:block;height:100%;width:calc(var(--p)*1%);background:var(--xp);border-radius:9px;transition:width .4s}
+@media(max-width:760px){.todayCard{padding:14px}.todayGrid b{font-size:20px}}
+/* ── Mejora visual ── */
+.icoW{display:inline-flex;vertical-align:-.16em;line-height:1}.ico{width:1.1em;height:1.1em;flex:none}
+.lvl #lvName{line-height:1.2;font-size:clamp(17px,4.6vw,20px)!important}
+.tabIco{width:18px;height:18px;flex:none}.tabs button{display:inline-flex;align-items:center;gap:8px}
+.emptyState{display:grid;justify-items:center;gap:8px;text-align:center;padding:28px 16px;border:1px dashed var(--line);border-radius:16px;color:var(--mute);background:var(--panel)}
+.emptyState svg{width:40px;height:40px;color:var(--acc)}.emptyState b{color:var(--ink);font:600 17px var(--fd)}
+.statHint{margin:-2px 0 12px}
+@media(max-width:760px){
+ .map{min-width:720px}
+ .mapHead .small{display:none}
+ .heroGrid{gap:12px}
+ .card.char{padding:16px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);max-width:none;overflow:visible}
+ .tabs button{display:grid;justify-items:center;gap:3px;min-height:52px;padding:4px 2px;font:600 11px/1.1 var(--fb);border-radius:12px;color:var(--mute)}
+ .tabs button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+ .tabIco{display:block;width:22px;height:22px}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+}
 </style>
 
 <header class="band top">
@@ -294,7 +321,7 @@ textarea:focus-visible{outline:3px solid var(--xp);outline-offset:1px}
     <div class="next" id="nextBox">Siguiente misión principal: <b>…</b></div>
     <div class="sync" id="sync" style="margin-top:10px">Cargando progreso…</div>
    </div>
-   <div class="card nextBoss" id="nextBoss"></div>
+   <div class="sideCol"><div class="card nextBoss" id="nextBoss"></div><div class="card todayCard" id="todayCard"></div></div>
   </div>
  </div>
 </header>
@@ -452,9 +479,14 @@ function renderHero(){
  renderMap();
 }
 function renderPersonaje(){
- $("stats").innerHTML=STATS.map((st,i)=>{const[v,b]=statVal(i);return '<div class="stat"><span>'+esc(st[0])+'</span><div class="bar"><i style="width:'+v*10+'%"></i></div><b class="g">'+(Math.round(v*10)/10)+'</b></div><div class="small" style="margin:-4px 0 6px">Sube con: '+esc(st[2])+(b?' · <span style="color:var(--xp)">+'+(Math.round(b*10)/10)+' ganado</span>':'')+'</div>'}).join("");
+ {const h=S.habits[today()]||{},hd=HAB.filter(x=>h[x[0]]).length,done=Object.keys(S.done).length,sk=streak();
+  $("todayCard").innerHTML='<h3>Tu día</h3><div class="todayGrid"><div><b>'+hd+'/'+HAB.length+'</b><span>hábitos hoy</span></div><div><b>'+sk+'</b><span>días de racha</span></div><div><b>'+done+'</b><span>misiones hechas</span></div></div><div class="ring" style="--p:'+(HAB.length?Math.round(100*hd/HAB.length):0)+'" role="img" aria-label="'+hd+' de '+HAB.length+' hábitos completados hoy"><i></i></div><button class="btn sec" id="todayGo" style="width:100%;margin-top:12px;min-height:42px">'+(hd>=HAB.length&&HAB.length?'¡Día completo! Ver hábitos':'Marcar hábitos de hoy')+'</button>';
+  $("todayGo").onclick=()=>{show("habitos");history.replaceState(null,"","#habitos");scrollTo({top:$("v-habitos").offsetTop-70,behavior:"smooth"})}}
+ $("stats").innerHTML=STATS.map((st,i)=>{const[v,b]=statVal(i);return '<div class="stat"><span>'+esc(st[0])+'</span><div class="bar"><i style="width:'+v*10+'%"></i></div><b class="g">'+(Math.round(v*10)/10)+'</b></div>'+(/se define/i.test(st[2]||"")?(b?'<div class="small" style="margin:-4px 0 6px;color:var(--xp)">+'+(Math.round(b*10)/10)+' ganado</div>':''):'<div class="small" style="margin:-4px 0 6px">Sube con: '+esc(st[2])+(b?' · <span style="color:var(--xp)">+'+(Math.round(b*10)/10)+' ganado</span>':'')+'</div>')}).join("");
+ {const gen=STATS.length&&STATS.every(st=>/se define/i.test(st[2]||""));let h=$("statHint");if(!h){h=document.createElement("p");h.id="statHint";h.className="small statHint";$("stats").before(h)}h.textContent=gen?"Empiezan en 5,5. Suben al completar misiones de su rama del árbol.":"";h.hidden=!gen}
  $("str").innerHTML=STR.map(s=>'<span class="tag">'+esc(s)+'</span>').join("");
  $("weak").innerHTML=WEAK.map(s=>'<span class="tag w">'+esc(s)+'</span>').join("");
+ $("str").previousElementSibling.hidden=$("str").hidden=!STR.length;$("weak").previousElementSibling.hidden=$("weak").hidden=!WEAK.length;
  const l=level();
  $("levels").innerHTML=LV.map((v,i)=>'<div class="rung" style="'+(i===l?"outline:2px solid var(--xp)":"")+'"><b>Capítulo '+i+' · '+esc(v.n)+'</b><span class="small">'+(i<=l?"✓ alcanzado":v.gate.includes("x")?"bloqueado":"pendiente")+'</span><span class="small" style="grid-column:1/-1">'+esc(v.d||"Punto de partida")+'</span></div>').join("");
 }
@@ -498,7 +530,7 @@ function renderFin(){
  const start=C.debtStart||1,d=+f.debt||0,pct=Math.max(0,Math.min(100,100*(1-d/start)));
  $("debtBar").style.width=pct+"%";$("debtTxt").textContent=d>0?"Quedan "+eur(d)+" (≈"+Math.round(pct)+" % liquidado)":"Deuda liquidada";
  const sn=S.snaps.slice(-20),mx=Math.max(1,...sn.map(s=>Math.abs(s.nw)));
- $("hist").innerHTML=sn.length?sn.map(s=>'<div class="'+(s.nw<0?"n":"")+'" style="height:'+Math.max(6,100*Math.abs(s.nw)/mx)+'%" title="'+esc(s.date)+': '+esc(eur(s.nw))+'"></div>').join(""):'<span class="small">El primer guardado crea el primer punto.</span>';
+ $("hist").innerHTML=sn.length?sn.map(s=>'<div class="'+(s.nw<0?"n":"")+'" style="height:'+Math.max(6,100*Math.abs(s.nw)/mx)+'%" title="'+esc(s.date)+': '+esc(eur(s.nw))+'"></div>').join(""):'<span class="small" style="align-self:center;margin:auto">Guarda tus cifras una vez y aquí empezará tu gráfica.</span>';
  $("freedom").innerHTML=FREE.map(r=>'<div class="rung"><b>'+esc(r[0])+'</b><b class="g" style="color:var(--xp)">'+esc(r[2])+'</b><span class="small" style="grid-column:1/-1">'+esc(r[1])+'</span></div>').join("");
 }
 function renderHab(){
@@ -510,6 +542,7 @@ function renderHab(){
 }
 function renderCal(){
  $("timeline").innerHTML=M.filter(m=>m.due&&m.t!=="maint").sort((a,b)=>a.due.localeCompare(b.due)).map(m=>{const[y,mo,d]=m.due.split("-").map(Number);return '<div class="tli '+(isDone(m.id)?"done":"")+'" data-m="'+esc(m.id)+'"><b class="g">'+new Date(y,mo-1,d).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"})+'</b> · '+esc(m.n)+'<div class="small">'+T[m.t]+' · '+(isDone(m.id)?"completada":status(m)==="av"?"disponible":"bloqueada")+'</div></div>'}).join("");
+ if(!$("timeline").children.length)$("timeline").innerHTML='<div class="emptyState"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg><b>Aún no hay fechas</b><span class="small">Cuando una misión tenga fecha objetivo aparecerá aquí, ordenada en el tiempo.</span></div>';
 }
 function renderAch(){
  const s={crit:Object.keys(S.quiz).some(id=>QUIZ[id]&&S.quiz[id].mode!=="auto"&&best(id)>=90),qp:Object.keys(S.quiz).filter(id=>QUIZ[id]&&S.quiz[id].pass).length,n:Object.keys(S.done).length,d:S.done,nw:S.fin?nw():-1,streak:streak(),br:new Set(Object.keys(S.done).map(id=>MM[id]&&MM[id].b)).size,lv:level(),xp:xp(),save:+((S.fin||{}).save)||0,forged:Object.keys(S.custom||{}).length};
@@ -643,9 +676,9 @@ function q0Mission(a,goal,ix){
  ];
  const g=goal.trim().replace(/\.$/,"");
  return{id:"q0m"+ix+Date.now().toString(36),n:g.length>40?g.slice(0,38)+"…":g,t:ix===0?"main":"side",kind:"proj",b:a,d:small?"Fácil":"Media",
-  xp:(small?DIFF["Fácil"]:DIFF["Media"])+(ix===0?20:0),time:unit+" al día",cost:"—",due:"",goal:g+".",
+  xp:(small?DIFF["Fácil"]:DIFF["Media"])+(ix===0?20:0),time:unit+" al día",cost:"—",goal:g+".",
   why:"Lo elegiste en tu cuestionario de descubrimiento"+(q0.keep.trim()?", sin renunciar a "+q0.keep.trim().replace(/\.$/,""):"")+".",
-  acts,stages:null,ok:"Has dedicado tiempo a «"+g+"» al menos 3 días esta semana.",prio:ix+1,prioWhy:ix===0?"Tu objetivo número uno.":"Uno de tus objetivos del cuestionario.",created:today()};
+  acts,stages:null,ok:"Has dedicado tiempo a «"+g+"» al menos 3 días esta semana.",due:(()=>{const d=new Date();d.setDate(d.getDate()+(ix===0?28:42));return d.toLocaleDateString("sv")})(),prio:ix+1,prioWhy:ix===0?"Tu objetivo número uno.":"Uno de tus objetivos del cuestionario.",created:today()};
 }
 async function q0Finish(){
  const ms=q0.areas.map((a,ix)=>q0Mission(a,q0.goals[a]||"",ix)).filter(m=>m.goal.length>1);
@@ -1098,7 +1131,7 @@ function renderMap(){
  else{const from=heroLen,t0=performance.now(),dur=Math.min(4000,Math.abs(target-from)*6);$("map").classList.add("walking");
   const step=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;heroLen=from+(target-from)*e;place(heroLen);if(k<1)heroAnim=requestAnimationFrame(step);else{$("map").classList.remove("walking");follow()}};heroAnim=requestAnimationFrame(step)}
  const nb=PTS.findIndex((_,i)=>i>0&&bstate(i)!=="won"),i=nb<0?7:nb,st=bstate(i);
- $("nextBoss").innerHTML='<svg viewBox="-70 -70 140 140" aria-hidden="true"><g class="floaty">'+bossArt(i,st==="open"||st==="won"?"":"sil")+'</g></svg><div><div class="small">Próximo jefe · '+esc(BOSS[i].z)+'</div><div class="g" style="font-size:22px;margin:4px 0 8px">'+(st==="lock"||st==="fog"?"Jefe "+i+" · ???":esc(BOSS[i].n))+'</div><span class="pill p-'+st+'">'+SL[st]+'</span><div class="small" style="margin-top:8px">'+(()=>{const{pre}=chainOf(i);const d=pre.filter(isDone).length;return st==="fog"?(C.fogText||"Se revela más adelante"):d+" de "+pre.length+" misiones previas completadas"})()+'</div></div>';
+ $("nextBoss").innerHTML='<svg viewBox="-70 -70 140 140" aria-hidden="true"><g class="floaty">'+bossArt(i,st==="open"||st==="won"?"":"sil")+'</g></svg><div><div class="small">Próximo jefe · '+esc(BOSS[i].z)+'</div><div class="g" style="font-size:22px;margin:4px 0 8px">'+(st==="lock"||st==="fog"?"Jefe "+i+" · ???":esc(BOSS[i].n))+'</div><span class="pill p-'+st+'">'+SL[st]+'</span><div class="small" style="margin-top:8px">'+(()=>{const{pre}=chainOf(i);const d=pre.filter(isDone).length;return st==="fog"?(C.fogText||"Se revela más adelante"):(pre.length?d+" de "+pre.length+" misiones previas completadas":"Completa tu siguiente misión para enfrentarte a él")})()+'</div></div>';
  $("nextBoss").onclick=()=>openBoss(i);
 }
 function follow(){const w=$("mapWrap"),m=$("map");if(w.scrollWidth<=w.clientWidth+2)return;const q=$("road").getPointAtLength(heroLen),sc=m.clientWidth/1200;w.scrollLeft=Math.max(0,q.x*sc-w.clientWidth/2)}
@@ -1135,7 +1168,8 @@ $("map").addEventListener("keydown",e=>{const n=e.target.closest("[data-b]");if(
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeBoss();$("strike").hidden=true}});
 
 const tabs=[["personaje","Personaje"],["arbol","Árbol"],["misiones","Misiones"],["finanzas","Finanzas"],["habitos","Diarias"],["calendario","Calendario"],["logros","Logros"]];
-$("tabs").innerHTML=tabs.map(t=>'<button role="tab" id="t-'+t[0]+'" aria-controls="v-'+t[0]+'" aria-selected="false" tabindex="-1">'+t[1]+'</button>').join("");
+const TICO={personaje:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',arbol:'<path d="M12 22v-7"/><path d="M12 15a5 5 0 0 0 5-5 5 5 0 0 0-5-8 5 5 0 0 0-5 8 5 5 0 0 0 5 5z"/>',misiones:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',finanzas:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',habitos:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="m8 13 3 3 5-6"/>',calendario:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/>',logros:'<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'};
+$("tabs").innerHTML=tabs.map(t=>'<button role="tab" id="t-'+t[0]+'" aria-controls="v-'+t[0]+'" aria-selected="false" tabindex="-1"><svg class="tabIco" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(TICO[t[0]]||"")+'</svg><span>'+t[1]+'</span></button>').join("");
 for(const t of tabs){const p=$("v-"+t[0]);if(p){p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby","t-"+t[0])}}
 function show(k){if(!tabs.some(t=>t[0]===k))k="personaje";for(const t of tabs){const on=t[0]===k;$("v-"+t[0]).hidden=!on;const b=$("t-"+t[0]);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1}}
 $("tabs").addEventListener("keydown",e=>{const i=tabs.findIndex(t=>"t-"+t[0]===document.activeElement.id);if(i<0)return;let j=null;if(e.key==="ArrowRight")j=(i+1)%tabs.length;else if(e.key==="ArrowLeft")j=(i-1+tabs.length)%tabs.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=tabs.length-1;if(j==null)return;e.preventDefault();const k=tabs[j][0];show(k);$("t-"+k).focus();history.replaceState(null,"","#"+k)});
@@ -1177,4 +1211,37 @@ paintHero();$("heroG").addEventListener("click",e=>{e.stopPropagation();openAvat
  db.doc("fin/now").onSnapshot(s=>{if(s.exists){S.fin={...s.data()};ok();render();lsSave()}},fail);
 })();
 }
+// ── Iconos de línea en lugar de emojis (coherentes con el resto del diseño) ──
+{const P={
+ sw:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="M9.5 6.5 14 2h3v3l-4.5 4.5"/><path d="m5 14-2 2 2 2 2-2"/>',
+ dg:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/>',
+ pin:'<path d="M12 17v5"/><path d="M9 4h6v6.5l3 3.5H6l3-3.5z"/>',
+ bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>',
+ scroll:'<path d="M8 21h11a2 2 0 0 0 2-2v-1H10v1a2 2 0 0 1-4 0V5a2 2 0 0 0-2-2"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M10 8h6M10 12h6"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ pal:'<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H16a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ pen:'<path d="M17 3l4 4L7 21H3v-4z"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+ warn:'<path d="M12 3 2 21h20z"/><path d="M12 9v5M12 17.5v.5"/>',
+ save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.6 1.8 1.8.6-1.8.6-.6 1.8-.6-1.8-1.8-.6 1.8-.6z"/>',
+ trophy:'<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+ book:'<path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ ham:'<path d="m15 12-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 6.4 13 2 9 6l4.5 4.5"/><path d="m14 9 4 4 3-3-4-4"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/>',
+ hat:'<path d="M3 21h18"/><path d="M6 21 10 9l5-6-1 7 4 11"/><path d="M9 14h6"/>'};
+ const MAP={"⚔️":"sw","⚔":"sw","🗡️":"dg","🗡":"dg","📌":"pin","🧠":"bulb","📜":"scroll","🔒":"lock","🎨":"pal","🛡️":"shield","🛡":"shield","✍️":"pen","✍":"pen","✏️":"pen","✏":"pen","🗑️":"trash","🗑":"trash","⚠️":"warn","⚠":"warn","💾":"save","🎉":"spark","✨":"spark","🏆":"trophy","📖":"book","⚡":"bolt","🔨":"ham","🎲":"dice","🧙":"hat"};
+ const RX=new RegExp("("+Object.keys(MAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","u");
+ const svg=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+P[k]+'</svg>';
+ const SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|SELECT|svg|text|title|tspan)$/i;
+ function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!RX.test(n.data))return NodeFilter.FILTER_REJECT;for(let p=n.parentNode;p&&p!==document.body;p=p.parentNode)if(SKIP.test(p.nodeName))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+  const list=[];while(w.nextNode())list.push(w.currentNode);
+  for(const n of list){const parts=n.data.split(RX);const f=document.createDocumentFragment();
+   parts.forEach((t,i)=>{if(!t)return;if(i%2){const s=document.createElement("span");s.className="icoW";s.innerHTML=svg(MAP[t]);f.appendChild(s)}else f.appendChild(document.createTextNode(t))});
+   n.parentNode.replaceChild(f,n)}}
+ let queued=false;const run=()=>{queued=false;fix(document.body)};
+ new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(run)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ run();}
 </script>
