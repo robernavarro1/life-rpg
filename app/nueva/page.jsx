@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { useSession } from '../../lib/useSession';
 import { MODE_LIST } from '../../lib/modes';
 import { starterContent } from '../../lib/starter';
+import Icon from '../../components/Icon';
 import { track } from '../../lib/track';
 
 export default function NewGame() {
@@ -35,7 +36,7 @@ export default function NewGame() {
       <div className="modes">
         {MODE_LIST.map(m => (
           <button key={m.id} className="mode" aria-pressed={mode === m.id} onClick={() => setMode(m.id)} style={{ background: m.tokens.panel, color: m.tokens.ink }}>
-            <div className="art" style={{ background: `linear-gradient(${m.tokens.s1},${m.tokens.s2})`, color: m.tokens.xp }}>{m.icon}</div>
+            <div className="art" style={{ background: `linear-gradient(${m.tokens.s1},${m.tokens.s2})`, color: m.tokens.xp }}><Icon name={m.id} size={44} /></div>
             <div className="body">
               <h3 style={{ color: m.tokens.ink }}>{m.name}</h3>
               <p style={{ margin: 0, color: m.tokens.mute, fontSize: 15 }}>{m.tagline}</p>

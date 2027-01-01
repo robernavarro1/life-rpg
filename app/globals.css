@@ -134,3 +134,5 @@ input[type=password]{width:100%;font:16px var(--fb);min-height:48px;padding:10px
 .resumeT{display:block;font:600 17px var(--fd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu .resume .btn{width:auto;min-height:46px;font-size:16px;padding:0 16px;flex:none}
 .brandRow{display:inline-flex;align-items:center;gap:8px}.brandIc{width:26px;height:26px;flex:none}.titleSm{font-size:clamp(40px,8vw,64px)}
+@media(max-width:600px){.mode .art{height:92px}}
+.rCard .ic{display:inline-grid;place-items:center;color:var(--acc)}

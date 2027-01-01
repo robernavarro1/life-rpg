@@ -4,6 +4,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { useSession } from '../../lib/useSession';
 import { MODES } from '../../lib/modes';
+import Icon from '../../components/Icon';
+// Iconos de línea para las opciones del formulario (en lugar de emojis).
+const EMO = { '🌿': 'leaf', '🔥': 'flame', '🛠️': 'tool', '🏗️': 'building', '💰': 'coin', '✅': 'check', '🧘': 'nirvana', '📚': 'book', '🎨': 'palette', '🤝': 'users', '🎓': 'cap', '🧭': 'compass', '♟️': 'target', '📈': 'chart', '✨': 'spark', '🗺️': 'map', '⚔️': 'swords', '🕯️': 'moon', '💬': 'chat', '🗂️': 'folder', '🧍': 'person', '👥': 'users', '🌍': 'globe', '🤷': 'help', '⚡': 'bolt', '😮\u200d💨': 'moon', '🌱': 'leaf', '🎯': 'target', '☕': 'coffee', '⏱️': 'timer' };
+const Ic = ({ g }) => EMO[g] ? <Icon name={EMO[g]} size={22} /> : <>{g}</>;
 import { GOALS, STYLES, INTENSITY, TIME, COMPANY, PROGRESSION, DIFFICULTY, MOOD, COMFORT, PRIORITY, TRAITS, recommend, reasonsFor, smartRandom } from '../../lib/recommender';
 
 const STORE = 'rpg-reco-answers';
@@ -69,9 +73,9 @@ function Wizard() {
           <h1 className="g">{st.t}</h1>
           {st.s && <p className="small">{st.s}</p>}
           {st.type === 'multi' && <div className="rCards">{st.opts.map(([v, ic, l]) => (
-            <button key={v} className="rCard" aria-pressed={(ans[st.k] || []).includes(v)} onClick={() => toggle(st.k, v)}><span className="ic">{ic}</span>{l}</button>))}</div>}
+            <button key={v} className="rCard" aria-pressed={(ans[st.k] || []).includes(v)} onClick={() => toggle(st.k, v)}><span className="ic"><Ic g={ic} /></span>{l}</button>))}</div>}
           {st.type === 'single' && <div className="rCards">{st.opts.map(([v, ic, l]) => (
-            <button key={v} className="rCard" aria-pressed={String(ans[st.k]) === String(v)} onClick={() => set(st.k, String(ans[st.k]) === String(v) ? undefined : v)}><span className="ic">{ic}</span>{l}</button>))}</div>}
+            <button key={v} className="rCard" aria-pressed={String(ans[st.k]) === String(v)} onClick={() => set(st.k, String(ans[st.k]) === String(v) ? undefined : v)}><span className="ic"><Ic g={ic} /></span>{l}</button>))}</div>}
           {st.type === 'slider' && (
             <div className="rSlider">
               <input type="range" min="0" max={st.opts.length - 1} step="1" value={ans[st.k] ?? Math.floor((st.opts.length - 1) / 2)} onChange={e => set(st.k, +e.target.value)} aria-label={st.t} />
@@ -83,7 +87,7 @@ function Wizard() {
             <div className="rExtra">
               {Object.values(MODES).map(m => (
                 <div key={m.id} className="rModeRow">
-                  <span className="ic" style={{ color: m.tokens.xp }}>{m.icon}</span><b>{m.name}</b>
+                  <span className="ic" style={{ color: m.tokens.xp }}><Icon name={m.id} size={24} /></span><b>{m.name}</b>
                   <div className="rTri">
                     {[['favs', '❤️ Me encanta'], ['tired', '😴 Lo he jugado mucho'], ['avoid', '🚫 Evitar']].map(([k, l]) => (
                       <button key={k} className="fchipR" aria-pressed={(ans[k] || []).includes(m.id)} onClick={() => toggle(k, m.id)}>{l}</button>))}
@@ -135,7 +139,7 @@ function Wizard() {
         </div>
         <div className="rGrid">
           <div><h3 className="g">Por qué te lo recomendamos</h3><ul>{reasonsFor(best).slice(0, 4).map(x => <li key={x}>Este modo {x}.</li>)}{!best.parts.length && <li>Es el que mejor equilibra tus respuestas.</li>}</ul></div>
-          <div><h3 className="g">Ventajas para lo que buscas</h3><ul>{goalsHit.length ? goalsHit.map(g => <li key={g[0]}>{g[1]} {g[2]}</li>) : <li>Elige objetivos en el formulario para verlo en detalle.</li>}</ul></div>
+          <div><h3 className="g">Ventajas para lo que buscas</h3><ul>{goalsHit.length ? goalsHit.map(g => <li key={g[0]}>{g[2]}</li>) : <li>Elige objetivos en el formulario para verlo en detalle.</li>}</ul></div>
           <div className="rFacts">
             <div><span className="small">Sesión típica</span><b className="g">{bt.session[0]}–{bt.session[1]} min</b></div>
             <div><span className="small">Dificultad</span><b className="g">{DIFF_LABEL[bt.difficulty]}</b></div>
@@ -157,7 +161,7 @@ function Wizard() {
         <h2 className="g">Tu plan de juego{r.minutes ? ` · ${r.minutes} min` : ''}</h2>
         <p className="small">{r.plan.length === 1 ? 'Con tu tiempo, lo mejor es una única actividad bien hecha.' : 'Repartido según las sesiones reales de cada modo.'}</p>
         <div className="rPlan">{r.plan.map((p, k) => { const m = MODES[p.mode]; return (
-          <div key={k} className="rPlanRow"><span className="ic" style={{ background: m.tokens.panel2, color: m.tokens.xp }}>{m.icon}</span>
+          <div key={k} className="rPlanRow"><span className="ic" style={{ background: m.tokens.panel2, color: m.tokens.xp }}><Icon name={m.id} size={22} /></span>
             <div style={{ flex: 1 }}><b>{p.what}</b><div className="small">{m.name}</div><div className="rBar"><i style={{ width: (100 * p.min / totalMin) + '%', background: m.tokens.xp }} /></div></div>
             <b className="g">{p.min} min</b></div>); })}</div>
       </section>
