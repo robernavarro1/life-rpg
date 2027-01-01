@@ -53,7 +53,7 @@ function Login() {
       if (tab === 'new') {
         const { data, error } = await supabase().auth.signUp({ email, password: pass, options: { emailRedirectTo: window.location.origin } });
         if (error) setErr(/registered|exists/i.test(error.message || '') ? 'Ya hay una cuenta con ese email. Entra con tu contraseña o con enlace.' : 'No se pudo crear la cuenta. Revisa el email y usa al menos 8 caracteres.');
-        else { track('signup', { via: 'password' }); if (!data.session) setSent(true); }
+        else if (!data.session) setSent(true);
       } else {
         const { error } = await supabase().auth.signInWithPassword({ email, password: pass });
         if (error) setErr('Email o contraseña incorrectos. Si aún no tienes contraseña, entra con enlace o crea una cuenta.');
@@ -137,6 +137,15 @@ export default function Home() {
   useEffect(() => {
     if (!session) return;
     trackDailyVisit();
+    // Cuenta recién creada: avisar al dueño una sola vez.
+    try {
+      const k = 'rpg-signup-' + session.user.id;
+      if (!localStorage.getItem(k) && Date.now() - new Date(session.user.created_at).getTime() < 30 * 60 * 1000) {
+        localStorage.setItem(k, '1');
+        track('signup');
+        fetch('/api/signup-alert', { method: 'POST', headers: { authorization: 'Bearer ' + session.access_token } }).catch(() => {});
+      }
+    } catch {}
     loadSaves();
   }, [session]);
 
